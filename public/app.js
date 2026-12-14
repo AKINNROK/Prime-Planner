@@ -44,7 +44,7 @@ document.addEventListener("focusout",()=>tipHide());
 document.addEventListener("touchstart",e=>{ _touchAt=Date.now(); const t=e.target.closest&&e.target.closest("[data-tip]"); if(t){ const p=e.touches[0]; if(_tipFor===t){tipHide();} else tipShow(t,p.clientX,p.clientY); } else tipHide(); },{passive:true});
 window.addEventListener("scroll",tipHide,{passive:true});
 document.addEventListener("keydown",e=>{ if(e.key==="Escape")tipHide(); });
-const APP_VERSION="15.3.0"; const APP_DATE="9 ธ.ค. 2026";
+const APP_VERSION="15.5.0"; const APP_DATE="14 ธ.ค. 2026";
 const MTH=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const MTHFULL=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 const DOW=["อา","จ","อ","พ","พฤ","ศ","ส"];
@@ -105,6 +105,8 @@ const lgRmd=L=>L&&L.rmd!=null&&L.rmd!==""&&!isNaN(+L.rmd)?Math.max(0,Math.min(36
 // v15.1.0: เขียนบันทึก — ย่อหน้า/หลายบรรทัดกด ☑ ช่องติ๊ก = แปลงเป็นช่องติ๊ก · ย่อหน้าใต้ช่องติ๊ก = ช่องติ๊กย่อย
 // v15.2.0: ปุ่มล็อกการหมุน (ค่าเริ่มต้นล็อก — สองนิ้วซูม/เลื่อนอย่างเดียว) · ปลดล็อกแล้วต้องบิดเกิน ~15° ถึงหมุน
 // v15.3.0: แถบของที่เลือก — ⬇ ดาวน์โหลดภาพ (รูปต้นฉบับ หรือ PNG เฉพาะส่วนที่เลือก · iPad แชร์ไปบันทึกรูปภาพได้)
+// v15.4.0: เปลี่ยนชื่อระบบ Sky Plan → Prime Planner (ชื่อในแอป · ไอคอนติดตั้ง · แจ้งเตือน · รายงาน/ไฟล์ส่งออก) · ข้อมูล/ลิงก์เดิมไม่เปลี่ยน
+// v15.5.0: ตัดระบบเลขาผู้บริหารออกจาก Prime Planner (ย้ายไปสร้างเป็น Executive Planner) — ข้อมูลเดิมไม่ลบ
 const lgMiles=L=>{ const r=lgRmd(L); return [...new Set([r,30,14,7,3,1,0])].filter(m=>m<=r).sort((a,b)=>b-a); };
 const legalState=L=>{
 const d=legalDue(L), miss=!L.person;
@@ -157,8 +159,10 @@ file:'<path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/>
 phone:'<rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M11 18.5h2"/>',
 laptop:'<rect x="4" y="5" width="16" height="11" rx="2.5"/><path d="M2.5 19.5h19"/>'
 };
-const VIEWS=[["cal","ปฏิทิน"],["home","ภาพรวม"],["all","งานทั้งหมด"],["matrix","Matrix งาน"],["gaps","งานค้างข้อมูล"],["budget","งบประมาณ"],["exec","รายงานผู้บริหาร"],["proj","Project Hub"],["sec","เลขาผู้บริหาร"],["meet","การประชุม"],["train","ฝึกอบรม"],["dsd","กรมพัฒนาฯ"],["legal","กฎหมาย"],["idx","Index Online"],["note","บันทึก & ไอเดีย"],["ai","ผู้ช่วย AI"],["set","ตั้งค่า"]];
-const TABS=["cal","home","all","matrix","gaps","budget","exec","proj","sec","meet","train","dsd","legal","idx","note","ai","set"];
+const VIEWS=[["cal","ปฏิทิน"],["home","ภาพรวม"],["all","งานทั้งหมด"],["matrix","Matrix งาน"],["gaps","งานค้างข้อมูล"],["budget","งบประมาณ"],["exec","รายงานผู้บริหาร"],["proj","Project Hub"],["meet","การประชุม"],["train","ฝึกอบรม"],["dsd","กรมพัฒนาฯ"],["legal","กฎหมาย"],["idx","Index Online"],["note","บันทึก & ไอเดีย"],["ai","ผู้ช่วย AI"],["set","ตั้งค่า"]];
+// v15.5.0: ระบบเลขาผู้บริหารย้ายไป Executive Planner — ปิดใน Prime Planner (ข้อมูล kind "sec" ยังอยู่ครบในฐานข้อมูล ไม่ลบ · สำรอง/กู้คืนยังรวมไว้)
+const SEC_OFF=true;
+const TABS=["cal","home","all","matrix","gaps","budget","exec","proj","meet","train","dsd","legal","idx","note","ai","set"];
 const TABLABEL={gaps:"ค้างข้อมูล",home:"ภาพรวม",all:"งาน",meet:"ประชุม",train:"อบรม",dsd:"กรมพัฒฯ",legal:"กฎหมาย",idx:"Index",note:"บันทึก",cal:"ปฏิทิน",matrix:"Matrix",budget:"งบ",exec:"ผู้บริหาร",proj:"โปรเจค",sec:"เลขาฯ",ai:"AI",set:"ตั้งค่า"};
 const SETTABS=[["companies","บริษัท"],["groups","กลุ่มงาน"],["types","ประเภทงาน"],["courses","หลักสูตรอบรม"],["gl","หมวด GL"],["theme","ธีมสี"],["remind","เตือน & ปฏิทิน"],["import","นำเข้า CSV"],["trash","ถังขยะ"],["connect","การเชื่อมต่อ"]];
 const PALETTES=[
@@ -1045,7 +1049,7 @@ function icsText(){
 const pad=n=>String(n).padStart(2,"0");
 const stamp=d=>d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate());
 const esc2=v=>String(v||"").replace(/[\\;,]/g,m=>"\\"+m).replace(/\n/g," ");
-const out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Sky Plan//TH","CALSCALE:GREGORIAN","X-WR-CALNAME:Sky Plan"];
+const out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Prime Planner//TH","CALSCALE:GREGORIAN","X-WR-CALNAME:Prime Planner"];
 const now=new Date(), seen=new Set();
 items.forEach(t=>{
 const ds=[];
@@ -1081,7 +1085,7 @@ return out.join("\r\n");
 function downloadICS(){
 const a=document.createElement("a");
 a.href=URL.createObjectURL(new Blob([icsText()],{type:"text/calendar;charset=utf-8"}));
-a.download="sky-plan.ics"; document.body.appendChild(a); a.click();
+a.download="prime-planner.ics"; document.body.appendChild(a); a.click();
 setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
 }
 async function notifyToday(force){
@@ -1092,8 +1096,8 @@ const key="sw-notified-"+new Date().toDateString();
 if(!force){ try{ if(localStorage.getItem(key))return true; }catch(e){} }
 const w=dueSoon(2), pr=prepDue(2);
 const n=w.late.length+w.soon.length+pr.length;
-if(n)new Notification("Sky Plan",{body:[w.late.length?`เลยกำหนด ${w.late.length} งาน`:"",w.soon.length?`ครบกำหนดใน 2 วัน ${w.soon.length} งาน`:"",pr.length?`ต้องเตรียมข้อมูลประชุม ${pr.length} รายการ`:""].filter(Boolean).join(" · "),icon:"icon-192.png"});
-else if(force)new Notification("Sky Plan",{body:"ไม่มีงานที่ครบกำหนดใน 2 วันนี้ 🎉",icon:"icon-192.png"});
+if(n)new Notification("Prime Planner",{body:[w.late.length?`เลยกำหนด ${w.late.length} งาน`:"",w.soon.length?`ครบกำหนดใน 2 วัน ${w.soon.length} งาน`:"",pr.length?`ต้องเตรียมข้อมูลประชุม ${pr.length} รายการ`:""].filter(Boolean).join(" · "),icon:"icon-192.png"});
+else if(force)new Notification("Prime Planner",{body:"ไม่มีงานที่ครบกำหนดใน 2 วันนี้ 🎉",icon:"icon-192.png"});
 try{localStorage.setItem(key,"1");}catch(e){}
 return true;
 }
@@ -1132,7 +1136,7 @@ const byMonth=MTH.map((_,i)=>items.filter(t=>monthsOf(t).includes(i+1)).length);
 const byMonthTip=MTH.map((_,i)=>tipList(items.filter(t=>monthsOf(t).includes(i+1)),t=>t.title+(t.status?" · "+t.status:"")));
 const stParts=[{n:"เสร็จสิ้น",v:done,c:"var(--ok)",tip:tipList(A.filter(t=>t.status==="เสร็จสิ้น"))},{n:"กำลังดำเนินการ",v:run,c:"var(--run)",tip:tipList(A.filter(t=>t.status==="กำลังดำเนินการ"))},{n:"รอดำเนินการ",v:wait,c:"var(--wait)",tip:tipList(A.filter(t=>t.status==="รอดำเนินการ"))}];
 const stCancel={n:"ยกเลิก",v:cancelled,c:"var(--ink-3)",tip:tipList(scoped.filter(t=>t.status===STATUS_CANCEL))};
-return header("สวัสดีค่ะ วิม 👋","Sky Plan · ทุกงานรวมที่เดียว ซิงก์ทุกเครื่อง")+
+return header("สวัสดีค่ะ วิม 👋","Prime Planner · ทุกงานรวมที่เดียว ซิงก์ทุกเครื่อง")+
 `<div class="toolbar">${scopeBar("sc1")}</div>`+bkBanner()+
 (()=>{const lw=items.filter(t=>isLawItem(t)&&isOpenStatus(t.status)&&(()=>{const d=dueDate(t);return d&&daysTo(d)<0;})());
 return lw.length?`<div class="banner bad" ${regList("hLaw","งานบังคับตามกฎหมายที่เลยกำหนดแล้ว",lw.map(t=>{const d=dueDate(t);return {id:t._id,
@@ -1730,7 +1734,7 @@ const W5_SYS=["คุณช่วยเติมรายละเอียด 5
 "how ให้เป็นขั้นตอนสั้นๆ ขึ้นบรรทัดใหม่ทีละข้อ ไม่เกิน 5 ข้อ"].join("\n");
 // ---------- ผู้ช่วย AI: สรุป · จัดแผน · เตือนงาน · เสนอการแก้ (ต้องกดยืนยันเสมอ) ----------
 const AI_SYSTEM=[
-"คุณคือผู้ช่วย HR ประจำตัวของวิม (HR, LeKise Group) ในแอป Sky Plan",
+"คุณคือผู้ช่วย HR ประจำตัวของวิม (HR, LeKise Group) ในแอป Prime Planner",
 "สไตล์: ตอบภาษาไทย กระชับแบบผู้บริหาร พูดตรง วิเคราะห์ได้ และเสนอสิ่งที่ควรทำต่อเป็นข้อๆ",
 "กติกา:",
 "- ใช้เฉพาะข้อมูลในส่วน [ข้อมูลในระบบ] ห้ามเดาหรือแต่งตัวเลข ถ้าไม่มีข้อมูลให้บอกตรงๆ ว่าไม่มี",
@@ -3338,7 +3342,7 @@ function inkDiagReport(){
 inkDiag.on=0; try{ inkDiag.po&&inkDiag.po.disconnect(); }catch(er){}
 const st=a=>{ if(!a.length)return "ไม่มีข้อมูล"; const s=[...a].sort((x,y)=>x-y), sum=a.reduce((x,y)=>x+y,0); return `n=${a.length} · เฉลี่ย ${(sum/a.length).toFixed(1)} · p95 ${s[Math.floor(s.length*.95)].toFixed(1)} · สูงสุด ${s[s.length-1].toFixed(1)} ms`; };
 const slow=inkDiag.gaps.filter(g=>g>24).length, c=el("ink-base"), SS=(ink.pages[ink.cur]?ink.pages[ink.cur].strokes:[]).filter(q=>q.t==="p");
-return ["Sky Plan v"+APP_VERSION+" · วัดความลื่น "+Math.round((performance.now()-inkDiag.t0)/1000)+" วินาที",
+return ["Prime Planner v"+APP_VERSION+" · วัดความลื่น "+Math.round((performance.now()-inkDiag.t0)/1000)+" วินาที",
 "หน้าจอ: "+innerWidth+"x"+innerHeight+" dpr "+(window.devicePixelRatio||1)+" · แคนวาส "+c.width+"x"+c.height+" · "+(ink.board?"กระดาน":"สมุด")+(window.PointerEvent&&PointerEvent.prototype.getCoalescedEvents?" · coalesced":" · no-coalesced")+(PointerEvent.prototype.getPredictedEvents?" · predicted":" · no-predicted"),
 "ปากกาแตะลง (pointerdown): "+st(inkDiag.hd),"ปากกาลาก (pointermove): "+st(inkDiag.hm),"ปากกายก (pointerup+วาดเก็บ): "+st(inkDiag.hu),
 "อีเวนต์รอคิวก่อนถูกประมวลผล: "+st(inkDiag.lag),"ช่วงห่างระหว่างเฟรมขณะเขียน: "+st(inkDiag.gaps)+" · เฟรมช้า(>24ms) "+slow+" ครั้ง",
@@ -5231,7 +5235,7 @@ function voiceStart(target){
  try{ rec.start(); }catch(e){ voiceStop(); return false; }
  return true;
 }
-function voiceNoSupport(){ tell("<b>เบราว์เซอร์นี้ยังพิมพ์ตามเสียงในแอปไม่ได้</b><div style=\"font-size:13.5px;margin-top:8px;line-height:1.8\">ใช้ <b>ปุ่มไมค์บนคีย์บอร์ด</b> ของ iPad/มือถือ (กดช่องข้อความ แล้วแตะรูปไมค์ 🎤 มุมล่างคีย์บอร์ด) พูดได้ทันที — หรือเปิด Sky Plan ใน Safari / Chrome ปกติ (ไม่ใช่ไอคอนหน้าจอโฮม) จะใช้ปุ่มไมค์ในแอปได้</div>"); }
+function voiceNoSupport(){ tell("<b>เบราว์เซอร์นี้ยังพิมพ์ตามเสียงในแอปไม่ได้</b><div style=\"font-size:13.5px;margin-top:8px;line-height:1.8\">ใช้ <b>ปุ่มไมค์บนคีย์บอร์ด</b> ของ iPad/มือถือ (กดช่องข้อความ แล้วแตะรูปไมค์ 🎤 มุมล่างคีย์บอร์ด) พูดได้ทันที — หรือเปิด Prime Planner ใน Safari / Chrome ปกติ (ไม่ใช่ไอคอนหน้าจอโฮม) จะใช้ปุ่มไมค์ในแอปได้</div>"); }
 
 // ---------- สมุดเขียนมือ / กระดาน: เติมเป็นกล่องข้อความ ----------
 function inkVoiceToggle(){
@@ -5672,7 +5676,7 @@ const HLP_INK=[
  ["mic","พิมพ์ตามเสียงพูด",'[data-iact="mic"]',"กดแล้วพูด ข้อความจะเติมเป็นกล่องข้อความบนหน้า · สลับไทย/EN ที่แถบเสียง · iPad แบบไอคอนหน้าจอโฮมอาจใช้ไม่ได้ → ใช้ไมค์บนคีย์บอร์ดแทน","ไมค์ เสียง พูด พิมพ์ตามเสียง บันทึกเสียง"],
  ["calc","เครื่องคิดเลข",'[data-iact="calc"]',"เครื่องคิดเลขลอย + − × ÷ % ( ) · ใส่ผลลัพธ์ลงหน้า · ถ้าเลือกกล่องตัวเลขไว้ จะมีปุ่มรวม/เฉลี่ย · พิมพ์ในกล่องข้อความ 1200+350*2= ได้ผลต่อท้ายทันที","เครื่องคิดเลข คำนวณ บวก ลบ คูณ หาร เปอร์เซ็นต์ สูตร"],
  ["ruler","ไม้บรรทัด/เส้นไกด์",'[data-iact="ruler"]',"เมนูไม้บรรทัด: ซ่อน/แสดง ปิดเปิดแม่เหล็ก ลบไกด์ทั้งหมด · ลากจากขอบบน (แนวนอน) หรือขอบซ้าย (แนวตั้ง) เพื่อวางเส้นไกด์ · ลากจุดสามเหลี่ยมกลับไปที่ไม้บรรทัดเพื่อลบ","ไม้บรรทัด ไกด์ เส้นช่วย เส้นทาบ ruler guide ตรง"],
- ["act","สรุปประชุม→งาน",'[data-iact="act"]',"AI อ่านสิ่งที่เขียน/พิมพ์ในหน้านี้ (รวมลายมือถ้ามี · ลาสโซ่เลือกเฉพาะส่วนได้) แล้วสรุป มติ และรายการงาน (ใคร/อะไร/เมื่อไร) ให้ติ๊กเลือก-แก้ไข แล้วกดสร้างงานเข้า Sky Plan ได้เลย · ไม่สร้างเองถ้าไม่ได้กดยืนยัน","สรุป ประชุม งาน action item แตกงาน มติ รายงานการประชุม เลขา สร้างงาน"],
+ ["act","สรุปประชุม→งาน",'[data-iact="act"]',"AI อ่านสิ่งที่เขียน/พิมพ์ในหน้านี้ (รวมลายมือถ้ามี · ลาสโซ่เลือกเฉพาะส่วนได้) แล้วสรุป มติ และรายการงาน (ใคร/อะไร/เมื่อไร) ให้ติ๊กเลือก-แก้ไข แล้วกดสร้างงานเข้า Prime Planner ได้เลย · ไม่สร้างเองถ้าไม่ได้กดยืนยัน","สรุป ประชุม งาน action item แตกงาน มติ รายงานการประชุม เลขา สร้างงาน"],
  ["ai","ผู้ช่วย AI",'[data-iact="ai"]',"ปุ่มนี้เอง — ถามหาเครื่องมือหรือให้สอนใช้งานได้","ช่วย ผู้ช่วย ai สอน ถาม"],
  ["undo","ย้อนกลับ",'#ink-undo',"ย้อนการกระทำล่าสุด (Ctrl+Z)","ย้อน undo ยกเลิก"],
  ["redo","ทำซ้ำ",'#ink-redo',"ทำซ้ำสิ่งที่ย้อนไป (Ctrl+Shift+Z)","ทำซ้ำ redo"],
@@ -5699,7 +5703,7 @@ const HLP_INK=[
  ["seldel","ลบที่เลือก",'#ink-seldel',"ลบของที่เลือก (หรือกด Delete)","ลบที่เลือก ลบ delete"]
 ];
 const HLP_NOTE=[
- ["act","สรุป→งาน",'[data-ne="act"]',"AI อ่านบันทึกนี้ (หรือเฉพาะข้อความที่เลือก) แล้วสรุป มติ และรายการงาน (ใคร/อะไร/เมื่อไร) ให้ติ๊กเลือก-แก้ไข แล้วกดสร้างงานเข้า Sky Plan ได้เลย · แทรกสรุปกลับลงบันทึกได้","สรุป ประชุม งาน action item แตกงาน มติ รายงานการประชุม สร้างงาน"],
+ ["act","สรุป→งาน",'[data-ne="act"]',"AI อ่านบันทึกนี้ (หรือเฉพาะข้อความที่เลือก) แล้วสรุป มติ และรายการงาน (ใคร/อะไร/เมื่อไร) ให้ติ๊กเลือก-แก้ไข แล้วกดสร้างงานเข้า Prime Planner ได้เลย · แทรกสรุปกลับลงบันทึกได้","สรุป ประชุม งาน action item แตกงาน มติ รายงานการประชุม สร้างงาน"],
  ["ai","ผู้ช่วย AI",'[data-ne="ai"]',"ปุ่มนี้เอง — ถามหาเครื่องมือหรือให้สอนใช้งานได้","ช่วย ผู้ช่วย ai สอน ถาม"],
  ["undo","ย้อนกลับ / ทำซ้ำ",'[data-ne="undo"]',"ย้อน (Ctrl+Z) / ทำซ้ำ (Ctrl+Shift+Z)","ย้อน undo redo ทำซ้ำ"],
  ["h2","หัวข้อใหญ่/ย่อย",'[data-ne="h2"]',"H2 = หัวข้อใหญ่ · H3 = หัวข้อย่อย (เลือกบรรทัดนั้นก่อน)","หัวข้อ heading ใหญ่ ย่อย"],
@@ -5729,7 +5733,7 @@ function hlpState(){
 function hlpSystem(){
  const kb=hlpKB(), page=HLP.ctx==="note"?"เขียนบันทึก":(ink.board?"กระดานกว้าง":"สมุดเขียนมือ");
  const list=kb.map(k=>`{{${k[0]}}} ${k[1]} — ${k[3]}`).join("\n");
- return `คุณคือ “ผู้ช่วยสอนใช้งาน Sky Plan” (แอปจัดการงาน/บันทึกของ HR) ผู้ใช้เปิดหน้า “${page}” อยู่และขอให้ช่วยหาเครื่องมือหรือสอนใช้งาน
+ return `คุณคือ “ผู้ช่วยสอนใช้งาน Prime Planner” (แอปจัดการงาน/บันทึกของ HR) ผู้ใช้เปิดหน้า “${page}” อยู่และขอให้ช่วยหาเครื่องมือหรือสอนใช้งาน
 กติกา: ตอบเป็นภาษาไทย สั้น กระชับ เป็นขั้นตอนเมื่อสอน (ไม่เกิน ~8 บรรทัด) ใช้ภาษาง่ายๆ ผู้ใช้ไม่ใช่โปรแกรมเมอร์ · ห้ามแต่งฟีเจอร์ที่ไม่มีในรายการ ถ้าไม่มีให้บอกตรงๆ และเสนอทางที่ใกล้เคียงที่สุด
 เมื่อพูดถึงเครื่องมือ/ปุ่มที่มีในรายการ ให้ใส่รหัสในวงเล็บปีกกาคู่ เช่น {{pen}} เพื่อให้แอปแสดงปุ่ม “ชี้ให้ดู” (ใช้เฉพาะรหัสที่มีในรายการนี้ ใส่ทุกครั้งที่อ้างถึงปุ่ม)
 ปุ่มที่ขึ้นต้น “โผล่เมื่อ…” จะไม่เห็นจนกว่าจะเลือกของตามเงื่อนไข ให้บอกขั้นตอนเลือกก่อน
@@ -5756,7 +5760,7 @@ function hlpSugs(){ return HLP.ctx==="note"?["สอนใช้หน้าน�
 function hlpClose(){ const p=el("hlp"); if(p)p.remove(); HLP.open=false; hlpShutUp(); if(HLP.listening&&typeof voiceStop==="function")voiceStop(); HLP.listening=false; }
 function hlpOpen(host){
  if(el("hlp")){ hlpClose(); return; } HLP.ctx=hlpCtx(); HLP.open=true; const p=document.createElement("div"); p.id="hlp"; p.className="hlp";
- p.innerHTML=`<div class="hlp-h"><b>✨ ผู้ช่วย Sky Plan <small>${HLP.ctx==="note"?"เขียนบันทึก":(ink.board?"กระดานกว้าง":"สมุดเขียนมือ")}</small></b><span><button type="button" data-hc="spk" id="hlp-spk" title="อ่านคำตอบออกเสียง (เมื่อถามด้วยเสียง)">🔊</button><button type="button" data-hc="clr" title="ล้างบทสนทนา">ล้าง</button><button type="button" data-hc="x" aria-label="ปิด">✕</button></span></div><div id="hlp-body" class="hlp-body"></div>
+ p.innerHTML=`<div class="hlp-h"><b>✨ ผู้ช่วย Prime Planner <small>${HLP.ctx==="note"?"เขียนบันทึก":(ink.board?"กระดานกว้าง":"สมุดเขียนมือ")}</small></b><span><button type="button" data-hc="spk" id="hlp-spk" title="อ่านคำตอบออกเสียง (เมื่อถามด้วยเสียง)">🔊</button><button type="button" data-hc="clr" title="ล้างบทสนทนา">ล้าง</button><button type="button" data-hc="x" aria-label="ปิด">✕</button></span></div><div id="hlp-body" class="hlp-body"></div>
  <form class="hlp-f" id="hlp-form"><button type="button" class="hlp-mic" id="hlp-mic" data-hmic="1" aria-label="กดแล้วพูดสั่ง" title="กดครั้งเดียว แล้วพูดได้เลย">🎤</button><textarea id="hlp-in" rows="1" placeholder="พิมพ์ หรือกด 🎤 แล้วพูด" aria-label="ถามผู้ช่วย"></textarea><button type="submit" class="hlp-send" aria-label="ส่ง">ส่ง</button></form>`;
  (host||el(HLP.ctx==="note"?"ndlg":"inkdlg")).appendChild(p);
  p.addEventListener("pointerdown",e=>e.stopPropagation()); p.addEventListener("mousedown",e=>{ if(!e.target.closest("textarea"))e.preventDefault(); });
@@ -5879,7 +5883,7 @@ document.addEventListener("keydown",e=>{
  if(b.id==="ink-mva"){ e.stopPropagation(); ink.mvAuto=!ink.mvAuto; inkMoveSave(); inkToolbar(); } else if(b.id==="ink-mvd"){ e.stopPropagation(); ink.mvDup=ink.mvDup?0:1; inkToolbar(); } },true); })();
 (function(){ const f=inkToolbar; inkToolbar=function(){ const r=f.apply(this,arguments); const s=el("ink-stage"); if(s)s.style.cursor=ink.tool==="move"?"move":""; return r; }; })();
 // ===== สรุปประชุม → แตกเป็นงาน (AI) — กระดานกว้าง · สมุดเขียนมือ · เขียนบันทึก =====
-// AI อ่านข้อความ (และลายมือในรูป ถ้ามี) → สรุป · มติ · รายการงาน (ใคร/ทำอะไร/เมื่อไร) → ผู้ใช้ติ๊ก/แก้ แล้วกดสร้างงานจริงใน Sky Plan
+// AI อ่านข้อความ (และลายมือในรูป ถ้ามี) → สรุป · มติ · รายการงาน (ใคร/ทำอะไร/เมื่อไร) → ผู้ใช้ติ๊ก/แก้ แล้วกดสร้างงานจริงใน Prime Planner
 // ใช้ /api/ai เดิม และ aiRun({type:"add_task"}) เดิม (มีตัวตรวจสอบข้อมูลอยู่แล้ว) — AI ไม่เขียนข้อมูลเอง ต้องกดยืนยันทุกครั้ง
 const ACT_SYS=(today,wd)=>`คุณคือผู้ช่วยเลขาประชุมของ HR (LeKise Group) งาน: อ่านบันทึกประชุม/โน้ต (อาจมีรูปลายมือแนบ) แล้วสรุปเป็น JSON เท่านั้น
 วันนี้คือ ${today} (วัน${wd}) — ใช้แปลงวันที่แบบสัมพัทธ์ เช่น “ศุกร์นี้” “สัปดาห์หน้า” “สิ้นเดือน” เป็น YYYY-MM-DD
@@ -7034,7 +7038,7 @@ async function inkCapRender(b){
 function inkCapShow(blob,w,h){
  const old=el("ink-capv"); if(old)old.remove(); if(CAP.url)try{ URL.revokeObjectURL(CAP.url); }catch(e){}
  const url=CAP.url=URL.createObjectURL(blob), p=n=>String(n).padStart(2,"0"), d=new Date();
- const name=((el("ink-title")&&el("ink-title").value.trim())||"sky-plan").replace(/[\\/:*?"<>|]+/g,"-")+"-capture-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+".png";
+ const name=((el("ink-title")&&el("ink-title").value.trim())||"prime-planner").replace(/[\\/:*?"<>|]+/g,"-")+"-capture-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+".png";
  const file=new File([blob],name,{type:"image/png"}), canShare=!!(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]}));
  const o=document.createElement("div"); o.id="ink-capv"; o.className="ink-ocr";
  o.innerHTML=`<div class="ocr-box"><b>แคปแล้ว ✓</b> <span class="hint" style="margin:0">${w}×${h}px · ${(blob.size/1024).toFixed(0)} KB</span>
@@ -7112,7 +7116,7 @@ function inkSelBarPaint(){ const bar=el("ink-selbar"); if(!bar)return; const box
  const del=el("ink-seldel"); if(del&&del.parentNode===bar)bar.insertBefore(b,del); else bar.appendChild(b);
  b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); inkSelDownload(); }); })();
 { const _t=inkToolbar; inkToolbar=function(){ const r=_t.apply(this,arguments); try{ const b=el("ink-seldl"); if(b){ b.hidden=!ink.sel; const S=ink.sel?[...ink.sel.idx].map(i=>inkPage().strokes[i]).filter(Boolean):[]; b.textContent=S.length&&S.every(s=>s.t==="i")?(S.length>1?"⬇ ดาวน์โหลดรูป ("+S.length+")":"⬇ ดาวน์โหลดรูป"):"⬇ ดาวน์โหลดเป็นภาพ"; } }catch(e){} return r; }; }
-const inkDlName=ext=>{ const t=((el("ink-title")&&el("ink-title").value)||(ink.note&&ink.note.title)||"sky-plan").replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,50)||"sky-plan", d=new Date(), p=n=>String(n).padStart(2,"0"); return t+"-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"."+ext; };
+const inkDlName=ext=>{ const t=((el("ink-title")&&el("ink-title").value)||(ink.note&&ink.note.title)||"prime-planner").replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,50)||"prime-planner", d=new Date(), p=n=>String(n).padStart(2,"0"); return t+"-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"."+ext; };
 async function inkDlBlobs(items){ // items: [{blob,name}]
  const files=items.map(x=>new File([x.blob],x.name,{type:x.blob.type}));
  const touch=matchMedia("(pointer:coarse)").matches;
@@ -7356,7 +7360,7 @@ ${pushCard()}
 <div class="card" style="margin-top:16px"><h2>ซิงก์เข้า Google Calendar</h2>
 <div class="hint" style="margin-top:6px">ดาวน์โหลดไฟล์ปฏิทิน (.ics) ที่รวมงานทุกงานที่มีวันที่ รวมงานที่ตั้งเกิดซ้ำล่วงหน้า 14 เดือน พร้อมเตือนล่วงหน้า 2 วัน</div>
 <div class="addg"><button class="btn" id="icsgo">${svg(ICON.cal,17)}ดาวน์โหลดไฟล์ปฏิทิน (.ics)</button></div>
-<div class="code">Google Calendar → Settings → Import &amp; export → Import → เลือกไฟล์ sky-plan.ics → Import
+<div class="code">Google Calendar → Settings → Import &amp; export → Import → เลือกไฟล์ prime-planner.ics → Import
 มือถือ: เปิดไฟล์ .ics แล้วเลือก "เพิ่มลงในปฏิทิน"</div>
 <div class="hint">เพิ่มงานใหม่แล้วดาวน์โหลดใหม่ได้ ระบบใส่รหัสงานกำกับไว้ ปฏิทินจะอัปเดตทับของเดิม ไม่ซ้ำซ้อน</div></div>`;
 }
@@ -7680,7 +7684,7 @@ ${on?"เชื่อมต่อฐานข้อมูลสำเร็จ �
 <div class="d">${groups.length} กลุ่ม · ${gls.length} หมวด GL · ${companies.length} บริษัท</div></div>
 <div class="card span4"><h2>แอปนี้ทำงานยังไง</h2>
 <div class="hint" style="margin-top:0">
-Sky Plan เป็นเว็บแอปของวิมเอง ติดตั้งบน <b>Vercel</b> และเก็บข้อมูลบน <b>Supabase</b> — เปิดจากไอคอนบนหน้าจอได้เลย
+Prime Planner เป็นเว็บแอปของวิมเอง ติดตั้งบน <b>Vercel</b> และเก็บข้อมูลบน <b>Supabase</b> — เปิดจากไอคอนบนหน้าจอได้เลย
 ไม่ต้องผ่านแอปไหน แก้จากมือถือแล้วโน้ตบุ๊กเห็นทันทีเพราะข้อมูลอยู่ฐานข้อมูลกลางชุดเดียวกัน<br><br>
 ข้อมูลผูกกับบัญชีที่ล็อกอิน คนอื่นเปิดลิงก์โดยไม่มีรหัสผ่านก็ไม่เห็นข้อมูล · เครื่องนี้จำการล็อกอินไว้แล้ว ไม่ต้องกรอกซ้ำ<br><br>
 แนะนำให้กดดาวน์โหลด CSV เก็บไว้เดือนละครั้ง เป็นสำเนาสำรองไว้อุ่นใจค่ะ
@@ -8322,7 +8326,7 @@ el("csvsample").onclick=()=>{el("csvtext").value=
 el("csvfile").onchange=e=>{const f=e.target.files[0];if(!f)return;
 const r=new FileReader();r.onload=()=>{el("csvtext").value=r.result;importCSV(r.result);};r.readAsText(f,"utf-8");};
 }
-el("expTasks")&&(el("expTasks").onclick=()=>exportCSV("skyplan-tasks",
+el("expTasks")&&(el("expTasks").onclick=()=>exportCSV("primeplanner-tasks",
 ["ชื่องาน","กลุ่ม","ประเภท","สถานะ","ผู้รับผิดชอบ","วันที่","บริษัท","หมวด GL","งบ","หมวด GL รอง","งบรอง","ใช้จริง","เวลา","สถานที่","ผู้เข้าร่วม","เตรียมล่วงหน้า(วัน)","สิ่งที่ต้องเตรียม","ป้ายกำกับ","สี","ผู้เข้าอบรม","ชั่วโมง","หมวดทักษะ","รูปแบบการอบรม","วิทยากร/สถาบัน","กรมพัฒฯ","รหัสหลักสูตร","รุ่นที่","แบบที่ยื่น","วันที่ฝึกเสร็จ","วันที่ยื่นเปิดหลักสูตร","เลขคำขอเปิด","วันที่ยื่นรับรองรุ่น","เลขคำขอรับรอง","การเกิดซ้ำ","รายละเอียด"],
 items.map(t=>[t.title,gLabel(t.track),t.type,t.status,t.owner,t.date||t.recurring,cLabel(t.company),
 t.gl1?glLabel(glKeyOf(t.gl1)):"",+t.b1||"",t.gl2?glLabel(glKeyOf(t.gl2)):"",+t.b2||"",t.actual,t.time||"",t.place||"",t.attendees||"",t.prepDays||"",t.prepNote||"",t.tag||"",t.color||"",t.pax||"",t.hours||"",t.skill||"",t.mode||"",t.vendor||"",t.dsd||"",t.course||"",t.batch||"",t.yp||"",t.dsdEnd||"",t.dsdOpenDate||"",t.dsdOpenNo||"",t.dsdCertDate||"",t.dsdCertNo||"",rruleText(t),t.note])));
@@ -8344,8 +8348,8 @@ bkMsg=`<div class="banner ok" style="margin-top:12px">${svg(ICON.file,17)} ส�
 if(el("bkgo"))el("bkgo").onclick=async()=>{
 const f=el("bkfile").files&&el("bkfile").files[0];
 if(!f){tell("เลือกไฟล์สำรอง (.json) ก่อนนะคะ");return;}
-let pack; try{ pack=JSON.parse(await f.text()); }catch(e){ tell("<b>อ่านไฟล์ไม่ได้</b><div style=\"font-size:13px;margin-top:6px\">ไฟล์อาจไม่ใช่ไฟล์สำรองของ Sky Plan</div>"); return; }
-if(!pack||pack.app!=="sky-work"){tell("<b>ไม่ใช่ไฟล์สำรองของ Sky Plan</b>");return;}
+let pack; try{ pack=JSON.parse(await f.text()); }catch(e){ tell("<b>อ่านไฟล์ไม่ได้</b><div style=\"font-size:13px;margin-top:6px\">ไฟล์อาจไม่ใช่ไฟล์สำรองของ Prime Planner</div>"); return; }
+if(!pack||pack.app!=="sky-work"){tell("<b>ไม่ใช่ไฟล์สำรองของ Prime Planner</b>");return;}
 const cnt=bkCount(pack);
 if(!await ask("ไฟล์นี้สำรองไว้เมื่อ <b>"+esc(new Date(pack.at||Date.now()).toLocaleString("th-TH"))+"</b> มี <b>"+cnt+"</b> รายการ<br>กู้คืนแบบ<b>เติมกลับ</b> — ของที่ลบไปจะกลับมา ของที่มีอยู่จะถูกเขียนทับด้วยค่าในไฟล์ ของใหม่ที่เพิ่มหลังวันสำรองจะไม่ถูกลบ<br>ดำเนินการต่อไหมคะ?","กู้คืนข้อมูล"))return;
 let ok=0,fail=0;
@@ -8398,16 +8402,16 @@ el("preset")&&(el("preset").onclick=async()=>{
 TRAIN_PRESET.forEach(x=>{ if(!groups.some(g=>g.label===x.label))groups.push({key:x.key,label:x.label}); });
 render(); await saveMeta("groups",groups);});
 el("signout")&&(el("signout").onclick=async()=>{if(await ask("ออกจากระบบเครื่องนี้ใช่ไหมคะ?","ออกจากระบบ"))signOut();});
-el("expIdx")&&(el("expIdx").onclick=()=>exportCSV("skyplan-index",
+el("expIdx")&&(el("expIdx").onclick=()=>exportCSV("primeplanner-index",
 ["สารบัญ","กลุ่มงาน","ผู้ดูแล","ลิงก์","สถานะ","รายละเอียดเอกสาร","หมายเหตุ"],
 idx.map(x=>[x.title,x.group,x.owner,x.url,x.status,x.detail,x.note])));
-el("expNote")&&(el("expNote").onclick=()=>exportCSV("skyplan-notes",
+el("expNote")&&(el("expNote").onclick=()=>exportCSV("primeplanner-notes",
 ["หัวข้อ","ประเภท","วันที่","ป้ายกำกับ","เนื้อหา"],
 notes.map(n=>[n.title,n.kind,n.date,n.tag,ntPlain(n,true)])));
-el("expLegal")&&(el("expLegal").onclick=()=>exportCSV("skyplan-legal",
+el("expLegal")&&(el("expLegal").onclick=()=>exportCSV("primeplanner-legal",
 ["ชื่อรายการ","หมวด","ตำแหน่ง/หน่วยงาน","บริษัทที่ต้องมี","ผู้รับผิดชอบ","วันที่ออก","วันหมดอายุ","รอบทบทวน(เดือน)","ไม่มีวันหมดอายุ","เงื่อนไข/หมายเหตุ"],
 legal.map(L=>[L.title,L.cat,L.unit,(L.comps||[]).map(cLabel).join(", "),L.person,L.issued,L.expires,L.cycle||"",L.lifetime?"TRUE":"",L.note])));
-el("expLedger")&&(el("expLedger").onclick=()=>exportCSV("skyplan-ledger",
+el("expLedger")&&(el("expLedger").onclick=()=>exportCSV("primeplanner-ledger",
 ["วันที่","ประเภท","หมวด GL","จำนวนเงิน","บริษัท","รายละเอียด"],
 ledger.map(x=>[x.date,x.kind==="income"?"รายรับ":"รายจ่าย",glLabel(x.gl),x.amount,cLabel(x.company),x.note])));
 }
@@ -10362,7 +10366,7 @@ const TD={rng:"day"};
 try{ const v=localStorage.getItem("sw-tdr"); if(v==="day"||v==="week")TD.rng=v; }catch(e){}
 VIEWS.splice(1,0,["today","วันนี้ / สัปดาห์นี้"]); TABS.splice(1,0,"today"); TABLABEL.today="วันนี้";
 ICON.today=ICON.cal; ICON.find='<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>';
-const tdSecOk=()=>typeof secHasPin==="function"&&(!secHasPin()||SEC.unl);
+const tdSecOk=()=>!SEC_OFF&&typeof secHasPin==="function"&&(!secHasPin()||SEC.unl);
 const tdDays=()=>{ const t=secToday(), n=TD.rng==="week"?7:1; return Array.from({length:n},(_,i)=>secAdd(t,i)); };
 const tdDayLbl=(iso,T)=>{ const d=new Date(iso+"T00:00:00"); return iso===T?"วันนี้":iso===secAdd(T,1)?"พรุ่งนี้":DAYTH[d.getDay()]+" "+d.getDate()+" "+MTH[d.getMonth()]; };
 const tdLive=(t,iso)=>{ const s=occStat(t,new Date(iso+"T00:00:00")); return s!==STATUS_DONE&&s!==STATUS_CANCEL; };
@@ -10389,7 +10393,7 @@ function todayView(){
  if(ok){ days.forEach(iso=>{ const L=secApptsOn(iso).filter(r=>r.status!=="cancelled"&&r.status!=="moved").sort((a,b)=>(a.st||"").localeCompare(b.st||"")); apN+=L.length;
    if(wk&&L.length)apHtml+=`<div class="lsec">${tdDayLbl(iso,T)}</div>`;
    apHtml+=L.map(r=>{ const m=secMin(r.st), past=iso===T&&m!==null&&m<nowM; return tdRow({attr:`data-tdsec="${r._id}|${iso}"${past?' style="opacity:.55"':""}`,ic:esc(r.st||"ทั้งวัน"),col:(secEx1(r.ex)||{}).color,t1:esc(r.title)+(r.rep?" ↻":""),t2:[secExName(r.ex),r.loc||r.place,r.who].filter(Boolean).map(esc).join(" · "),pill:(APST[r.status]||[""])[0],pc:(APST[r.status]||["","s-wait"])[1]}); }).join(""); }); }
- const apCard=ok?tdCard("นัดผู้บริหาร",apN?apN+" นัด":"",apHtml,"ไม่มีนัดในช่วงนี้"):`<div class="card td-c"><h2>นัดผู้บริหาร <small>🔒 ล็อกด้วย PIN</small></h2><div class="td-e">ข้อมูลเลขาฯ ซ่อนไว้ <button class="btn sm" id="tdUnlock" style="margin-left:8px">ใส่ PIN</button></div></div>`;
+ const apCard=SEC_OFF?"":ok?tdCard("นัดผู้บริหาร",apN?apN+" นัด":"",apHtml,"ไม่มีนัดในช่วงนี้"):`<div class="card td-c"><h2>นัดผู้บริหาร <small>🔒 ล็อกด้วย PIN</small></h2><div class="td-e">ข้อมูลเลขาฯ ซ่อนไว้ <button class="btn sm" id="tdUnlock" style="margin-left:8px">ใส่ PIN</button></div></div>`;
  // งาน
  const tRow=(t,iso)=>{ const d=dueDate(t), st=occStat(t,new Date(iso+"T00:00:00")); return tdRow({attr:`data-id="${t._id}" data-occ="${rr(t)?iso:""}"`,ic:tdIc(iso),col:sColor(st),t1:esc(t.title)+(quadOf(t)==="q1"?' <b class="qtag q-q1">1 ทำเลย</b>':""),t2:esc([(typeof gLabel==="function"?gLabel(t.track):""),t.owner||t.person].filter(Boolean).join(" · ")),pill:st,pc:sCls(st),done:(rr(t)?t._id+"|"+iso:t._id+"|")}); };
  let tkHtml=tk.late.length?`<div class="lsec" style="color:var(--over)">ค้าง / เกินกำหนด (${tk.late.length})</div>`+tk.late.slice(0,12).map(t=>{ const d=dueDate(t); return tRow(t,isoOf(d)).replace(/class="pill [^"]*">[^<]*</,`class="pill s-over">เกิน ${-daysTo(d)} วัน<`); }).join("")+(tk.late.length>12?`<div class="td-e">…อีก ${tk.late.length-12} งาน (ดูที่ งานทั้งหมด)</div>`:""):"";
@@ -10492,7 +10496,7 @@ function rmSys(it){ try{ if(!("Notification" in window)||Notification.permission
  navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>{ if(r)r.showNotification(it.title,o); else new Notification(it.title,o); }).catch(()=>{}); }catch(e){} }
 function rmTick(){ if(LOADING||!DB||document.hidden)return;
  const S=rmSentGet(), now=Date.now();
- if(RMC.ap!==0&&secs.length){ const due=rmBuild(rmApList(2),now,RMC,S.keys,20,RMC.title||tdSecOk());
+ if(!SEC_OFF&&RMC.ap!==0&&secs.length){ const due=rmBuild(rmApList(2),now,RMC,S.keys,20,RMC.title||tdSecOk());
   due.forEach(r=>{ S.keys.push(r.key); rmBanner({ic:"⏰",title:r.title,body:r.body,go:"วันนี้",act:()=>{ view="today"; renderNav(); render(); }}); rmSys(r); }); if(due.length)rmSentSet(S); }
  if(RMC.kpi!==0&&!S.kpi){ const k=rmKpiPlan(), T=isoOf(new Date());
   if(k&&k.n>0&&T>=k.from&&T<=k.to){ S.kpi=1; rmSentSet(S); const it={title:"KPI รอกรอก "+k.n+" ข้อ",body:"เดือนนี้ยังกรอกไม่ครบ — แตะเพื่อไปกรอก",tag:"skywork-kpi"}; rmBanner({ic:"📊",title:it.title,body:it.body,go:"ไปกรอก",act:()=>{ const r=tdKpi().rows[0]; if(r){ KM.id=r.t._id; KM.kp=null; } KM.mo=kmMo(new Date()); PH.tab="kpim"; view="proj"; renderNav(); render(); }}); rmSys(it); } } }
@@ -10500,7 +10504,7 @@ setInterval(rmTick,30000); setTimeout(rmTick,6000); document.addEventListener("v
 // ---------- แผนส่งให้เซิร์ฟเวอร์ (ขยายจากของเดิม: เพิ่ม ap/cfg/kpi) ----------
 async function pushPlanSave(){
  if(!DB||!pushSubs.length)return;
- const doc={list:pushPlanBuild(),ap:rmApList(3),cfg:{ap:RMC.ap,lead:RMC.lead,title:RMC.title,kpi:RMC.kpi},kpi:rmKpiPlan()}, h=JSON.stringify(doc); if(h===pushLast)return; pushLast=h;
+ const doc={list:pushPlanBuild(),ap:SEC_OFF?[]:rmApList(3),cfg:{ap:RMC.ap,lead:RMC.lead,title:RMC.title,kpi:RMC.kpi},kpi:rmKpiPlan()}, h=JSON.stringify(doc); if(h===pushLast)return; pushLast=h;
  try{ await DB.doc("meta/pushplan").set(Object.assign({},doc,{at:new Date().toISOString()})); }catch(e){ pushLast=""; } }
 // ---------- ตั้งค่า ----------
 async function rmSave(p){ RMC=Object.assign({},RMC,p); try{ await DB.doc("meta/remindcfg").set(RMC); }catch(e){ const x=explainErr(e); tell("<b>"+esc(x.title)+"</b>"); } pushLast=""; pushPlanKick(); render(); }
@@ -10523,7 +10527,7 @@ function rmCard(){ const R=RMC, can="Notification" in window&&Notification.permi
   if(el("rm-title"))el("rm-title").onchange=e=>rmSave({title:e.target.checked?1:0});
   if(el("rm-kpi"))el("rm-kpi").onchange=e=>rmSave({kpi:e.target.checked?1:0});
   if(el("rm-kday"))el("rm-kday").onchange=e=>rmSave({kday:+e.target.value});
-  if(el("rm-test"))el("rm-test").onclick=()=>{ const it={title:"อีก 60 นาที",body:"นัดผู้บริหาร เริ่ม 10:00 · ควรออกเดินทาง 09:30 (เผื่อ 30 นาที)",tag:"skywork-rm-test"}; rmBanner({ic:"⏰",title:it.title+" (ทดสอบ)",body:it.body,go:"ปิด"}); rmSys(it); };
+  if(el("rm-test"))el("rm-test").onclick=()=>{ const it={title:"อีก 60 นาที",body:SEC_OFF?"ทดสอบการแจ้งเตือนจาก Prime Planner — ใช้งานได้ปกติ":"นัดผู้บริหาร เริ่ม 10:00 · ควรออกเดินทาง 09:30 (เผื่อ 30 นาที)",tag:"skywork-rm-test"}; rmBanner({ic:"⏰",title:it.title+" (ทดสอบ)",body:it.body,go:"ปิด"}); rmSys(it); };
  }; }
 // ===== พิมพ์ตารางนัดหน้าเดียวต่อผู้บริหาร (รายวัน A4 แนวตั้ง / รายสัปดาห์ A4 แนวนอน) — ใช้ "พิมพ์" แล้วเลือก Save as PDF ได้ =====
 // อ่านอย่างเดียว · ปุ่ม "พิมพ์ตาราง" ในหน้าเลขาฯ (ต้องปลด PIN) · ทุกท่าน = 1 หน้าต่อท่าน
@@ -10538,7 +10542,7 @@ function spExtras(ex){ if(!SP.extra)return "";
  if(!docs.length&&!dirs.length)return "";
  const blk=(h,rows,cols)=>rows.length?`<div class="psx"><h3>${h} (${rows.length})</h3><table class="pst sm"><tbody>${rows.map(r=>`<tr><td>${esc(r.title)}${r.urgent?" 🔥":""}</td><td>${esc(cols(r))}</td><td class="r${r.due&&r.due<T?" late":""}">${r.due?"ครบ "+spShort(r.due):""}</td></tr>`).join("")}</tbody></table></div>`:"";
  return `<div class="psxs">${blk("เอกสารรอลงนาม",docs,r=>r.from||"")}${blk("งานสั่งการที่ค้าง",dirs,r=>r.owner?"ผู้รับผิดชอบ "+r.owner:"")}</div>`; }
-function spFoot(){ const n=new Date(); return `<footer>พิมพ์เมื่อ ${n.getDate()} ${MTH[n.getMonth()]} ${n.getFullYear()+543} ${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")} น. · Sky Plan · เอกสารลับเฉพาะผู้บริหาร</footer>`; }
+function spFoot(){ const n=new Date(); return `<footer>พิมพ์เมื่อ ${n.getDate()} ${MTH[n.getMonth()]} ${n.getFullYear()+543} ${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")} น. · Prime Planner · เอกสารลับเฉพาะผู้บริหาร</footer>`; }
 function spDay(ex,iso){ const e=secEx1(ex)||{name:"",color:"#555"}, L=spAppts(ex,iso), tr=SP.trip?secTrip1(ex,iso):null; let rows=[];
  L.forEach(r=>rows.push({a:secMin(r.st)==null?-1:secMin(r.st),h:`<tr><td class="tm">${esc(spTm(r)||"ทั้งวัน")}</td><td><b>${esc(r.title)}</b>${r.status==="pending"?` <span class="tg">รอตอบรับ</span>`:""}${r.rep?" ↻":""}${r.note?`<small>${esc(r.note)}</small>`:""}</td><td>${esc(r.with||"")}</td><td>${esc(r.place||"")}</td><td class="lv">${+r.buf&&secMin(r.st)!=null?"ออก "+secHM(Math.max(0,secMin(r.st)-(+r.buf))):""}</td></tr>`}));
  if(SP.free&&!tr&&secDow(iso)>0&&secDow(iso)<6)secFree(ex,iso,30).forEach(g=>rows.push({a:g[0]-.5,h:`<tr class="fr"><td class="tm">${secHM(g[0])}–${secHM(g[1])}</td><td colspan="4">ว่าง</td></tr>`}));
@@ -10787,7 +10791,7 @@ function evPrintHtml(html,land){ let s=el("psheet"); if(!s){ s=document.createEl
  let pg=el("psheet-pg"); if(!pg){ pg=document.createElement("style"); pg.id="psheet-pg"; document.head.appendChild(pg); } pg.textContent=`@page{size:A4 ${land?"landscape":"portrait"};margin:10mm}`; document.body.classList.add("psheet-on");
  const done=()=>{ document.body.classList.remove("psheet-on"); s.innerHTML=""; window.removeEventListener("afterprint",done); }; window.addEventListener("afterprint",done); setTimeout(()=>{ try{ window.print(); }catch(x){ done(); } },80); }
 function evPhead(h,t){ const e=t.ev, n=new Date(); return `<header><div><h1>${h}</h1><div class="who">${esc(t.title)}</div></div><div class="dt"><b>${e.date?spDate(e.date):"ยังไม่ระบุวันงาน"}</b><small>${[e.start&&"เริ่ม "+e.start,e.venue].filter(Boolean).map(esc).join(" · ")}</small></div></header>`; }
-const evPfoot=()=>`<footer>พิมพ์เมื่อ ${new Date().toLocaleString("th-TH")} · Sky Plan · Project Hub</footer>`;
+const evPfoot=()=>`<footer>พิมพ์เมื่อ ${new Date().toLocaleString("th-TH")} · Prime Planner · Project Hub</footer>`;
 function evPrintDoc(kind){ const t=EV.t, e=t.ev; let h="";
  if(kind==="run"){ const L=(e.run||[]).slice().sort((a,b)=>(evMin(a.t)==null?9999:evMin(a.t))-(evMin(b.t)==null?9999:evMin(b.t)));
   h=`<section class="psh day">${evPhead("Run-of-show / กำหนดการ",t)}<table class="pst"><thead><tr><th style="width:14%">เวลา</th><th style="width:7%">นาที</th><th>กิจกรรม</th><th style="width:20%">ผู้รับผิดชอบ</th><th style="width:20%">หมายเหตุ</th><th style="width:5%">✓</th></tr></thead><tbody>${L.map(r=>{ const a=evMin(r.t); return `<tr><td class="tm">${esc(r.t||"")}${a!=null&&+r.dur?"–"+evHM(a+(+r.dur)):""}</td><td>${r.dur||""}</td><td><b>${esc(r.title)}</b></td><td>${esc(r.owner||"")}</td><td>${esc(r.note||"")}</td><td></td></tr>`; }).join("")}</tbody></table>${evPfoot()}</section>`; evPrintHtml(h,false); return; }
@@ -10871,7 +10875,7 @@ function calExtras(iso){ const out=[];
 const calXRow=x=>`<div class="li cx-r" ${x.a}><div class="ic" style="background:var(--line-2)"><i class="cx-dot" style="background:${x.c}"></i></div><div class="tx"><div class="t1">${esc(x.t)}</div><div class="t2">${esc(x.s)}</div></div></div>`;
 function calXPaint(){ if(view!=="cal"||R.calMode!=="month")return; const tb=document.querySelector("#view .toolbar"); const on=calxOn();
  if(tb&&!el("calxT")){ const b=document.createElement("button"); b.id="calxT"; b.className="btn ghost sm"; b.textContent=on?"✓ นัด/แผนงาน":"แสดงนัด/แผนงาน"; b.title="แสดงนัดผู้บริหาร · Action Plan · Milestone · กฎหมาย ในปฏิทิน"; b.onclick=()=>{ try{ localStorage.setItem(CALX_K,on?"0":"1"); }catch(e){} render(); }; tb.appendChild(b); }
- if(!on)return; const lg=document.querySelector(".span3 .legend"); if(lg&&!lg.querySelector(".cx-lg")){ const sp=document.createElement("span"); sp.className="cx-lg"; sp.innerHTML=`<i style="background:#8a5cc7;border-radius:2px"></i>สี่เหลี่ยม = นัดผู้บริหาร · <b style="color:#2e9e6b">■</b> Action Plan · <b style="color:#e08a1e">■</b> Milestone`; lg.appendChild(sp); }
+ if(!on)return; const lg=document.querySelector(".span3 .legend"); if(lg&&!lg.querySelector(".cx-lg")){ const sp=document.createElement("span"); sp.className="cx-lg"; sp.innerHTML=(SEC_OFF?"":`<i style="background:#8a5cc7;border-radius:2px"></i>สี่เหลี่ยม = นัดผู้บริหาร · `)+`<b style="color:#2e9e6b">■</b> Action Plan · <b style="color:#e08a1e">■</b> Milestone`; lg.appendChild(sp); }
  const y=R.year, m=R.month, P=n=>String(n).padStart(2,"0"); let month=[];
  document.querySelectorAll(".mcal .day[data-day]").forEach(c=>{ const d=+c.dataset.day, iso=y+"-"+P(m+1)+"-"+P(d), X=calExtras(iso); if(!X.length)return; month.push(...X.map(x=>Object.assign({d,iso},x)));
   const s=document.createElement("span"); s.className="xdots"; s.innerHTML=X.slice(0,4).map(x=>`<i style="background:${x.c}"></i>`).join("")+(X.length>4?"+":""); c.appendChild(s); });
@@ -10886,7 +10890,7 @@ function calXPaint(){ if(view!=="cal"||R.calMode!=="month")return; const tb=docu
 const ICSX_K="sw-icsx"; const icsxGet=()=>{ try{ return Object.assign({sec:1,ap:1},JSON.parse(localStorage.getItem(ICSX_K)||"{}")); }catch(e){ return {sec:1,ap:1}; } };
 { const _i=icsText; icsText=function(){ const s=_i.apply(this,arguments), X=icsxGet(), pad=n=>String(n).padStart(2,"0"), st=iso=>iso.replace(/-/g,""), e2=v=>String(v||"").replace(/[\;,]/g,m=>"\\"+m).replace(/\n/g," "), now=st(isoOf(new Date()))+"T090000Z", ev=[];
   const day=(id,iso,sum,desc)=>{ const n=new Date(iso+"T00:00:00"); n.setDate(n.getDate()+1); ev.push("BEGIN:VEVENT","UID:"+id+"@skywork","DTSTAMP:"+now,"DTSTART;VALUE=DATE:"+st(iso),"DTEND;VALUE=DATE:"+st(isoOf(n)),"SUMMARY:"+e2(sum),"DESCRIPTION:"+e2(desc),"END:VEVENT"); };
-  if(X.sec){ const T=isoOf(new Date()); for(let i=-7;i<120;i++){ const d=new Date(T+"T00:00:00"); d.setDate(d.getDate()+i); const iso=isoOf(d);
+  if(X.sec&&!SEC_OFF){ const T=isoOf(new Date()); for(let i=-7;i<120;i++){ const d=new Date(T+"T00:00:00"); d.setDate(d.getDate()+i); const iso=isoOf(d);
     secApptsOn(iso).filter(r=>SEC_OK(r)).forEach(r=>{ const a=secMin(r.st); if(a==null){ day("sec-"+r._id+"-"+st(iso),iso,"[ผู้บริหาร] "+r.title,secExName(r.ex)); return; } const b=secMin(r.en)!=null?secMin(r.en):a+60;
      ev.push("BEGIN:VEVENT","UID:sec-"+r._id+"-"+st(iso)+"@skywork","DTSTAMP:"+now,"DTSTART:"+st(iso)+"T"+pad(Math.floor(a/60))+pad(a%60)+"00","DTEND:"+st(iso)+"T"+pad(Math.floor(b/60)%24)+pad(b%60)+"00","SUMMARY:"+e2("["+secExName(r.ex)+"] "+r.title),"DESCRIPTION:"+e2([r.with&&"พบ "+r.with,r.place,+r.buf?"เผื่อเดินทาง "+r.buf+" นาที":""].filter(Boolean).join(" · ")),...(r.place?["LOCATION:"+e2(r.place)]:[]),"END:VEVENT"); }); } }
   if(X.ap)phList().filter(t=>t.status!==STATUS_DONE).forEach(t=>{ evActs(t).filter(a=>a.due&&a.st!=="done").forEach(a=>day("ap-"+a.id,a.due,"[Action Plan] "+a.title,t.title+(a.owner?" · "+a.owner:""))); chkList(t.ms).filter(m=>m.due&&!m.d).forEach((m,i)=>day("ms-"+t._id+"-"+i,m.due,"[Milestone] "+m.t,t.title)); });
@@ -10919,7 +10923,7 @@ async function mtgNote(t,occ){ const d=occ||t.date||isoOf(new Date()), ex=notes.
   if(isMeet(t)&&!isTrain(t)){ const n=mtgNotes(t).length; add(n?"📝 บันทึกประชุม ("+n+")":"📝 จดบันทึกประชุม",()=>mtgNote(t,occ)); }
   if(k==="proj"){ add("📊 เปิดใน Project Hub",()=>{ el("cardlg").close(); phOpen(t._id); }); add(t.ev?"🎪 อีเวนต์ / Action Plan":"Action Plan",()=>{ el("cardlg").close(); evOpen(t._id,t.ev?"ev":"ap"); }); }
   if(k==="act")add("🎪 แปลงเป็นอีเวนต์ (เทมเพลต)",()=>evConvertAct(t));
-  if(t.secDir){ const s=secs.find(x=>x._id===t.secDir); if(s)add("📌 งานสั่งการ: "+secExName(s.ex),()=>{ el("cardlg").close(); view="sec"; SEC.tab="trip"; renderNav(); render(); }); }
+  if(t.secDir&&!SEC_OFF){ const s=secs.find(x=>x._id===t.secDir); if(s)add("📌 งานสั่งการ: "+secExName(s.ex),()=>{ el("cardlg").close(); view="sec"; SEC.tab="trip"; renderNav(); render(); }); }
  }catch(e){ console.error(e); } return r; }; }
 { const _v=viewNote; viewNote=function(n){ const r=_v.apply(this,arguments); try{ const b=el("nvb"); let x=el("nv-mtg"); if(x)x.remove(); const t=n&&n.mtg&&items.find(i=>i._id===n.mtg);
   if(b&&t){ x=document.createElement("div"); x.id="nv-mtg"; x.className="nv-mtg"; x.innerHTML=`↩ ประชุม: <b>${esc(t.title)}</b>${n.mtgd?" · "+fmtDate(n.mtgd):""} <button type="button" class="btn ghost sm">เปิดการประชุม</button>`; x.querySelector("button").onclick=()=>{ const d=el("nvdlg")||b.closest("dialog"); if(d&&d.open)d.close(); openCard(t,n.mtgd||""); }; b.parentNode.insertBefore(x,b); } }catch(e){} return r; }; }
@@ -10946,7 +10950,7 @@ function homeStrip(){ const w=dueSoon(7), pr=prepDue(3), q1=(typeof matrixItems=
  const bits=[[w.late.length,"ค้าง/เลยกำหนด","bad"],[w.soon.length,"ครบใน 7 วัน",""],[pr.length,"ต้องเตรียมประชุม","bad"],[q1,"ช่อง 1 สำคัญ+ด่วน",""],[ap,"นัดผู้บริหารวันนี้",""]].filter(x=>x[0]);
  return `<div class="card span4 hstrip" data-go="today" role="button" tabindex="0"><b>สิ่งที่ต้องทำ</b>${bits.length?bits.map(([n,l,c])=>`<span class="${c}"><b>${n}</b> ${l}</span>`).join(""):`<span>ไม่มีงานค้างหรือใกล้ครบ 🎉</span>`}<em>ไปหน้า “วันนี้” →</em></div>`; }
 // ---------- C12 เมนู ----------
-const NAVG=[["ประจำวัน",["cal","today"]],["งาน HR",["home","all","matrix","gaps","meet","train","dsd","legal"]],["บริหาร & เลขาฯ",["budget","exec","proj","sec"]],["เครื่องมือ",["idx","note","ai","set"]]];
+const NAVG=[["ประจำวัน",["cal","today"]],["งาน HR",["home","all","matrix","gaps","meet","train","dsd","legal"]],["บริหาร",["budget","exec","proj"]],["เครื่องมือ",["idx","note","ai","set"]]];
 { const ord=NAVG.flatMap(g=>g[1]), ix=k=>{ const i=ord.indexOf(k); return i<0?99:i; }; VIEWS.sort((a,b)=>ix(a[0])-ix(b[0])); TABS.sort((a,b)=>ix(a)-ix(b)); }
 function menuSheet(){ const d=xDlg("menusheet","min(520px,96vw)"); d.className="menusheet";
  d.innerHTML=`<div class="dlg-h">เมนูทั้งหมด</div><div class="dlg-b" style="display:block">${NAVG.map(([g,ks])=>`<div class="ms-g"><small>${g}</small><div class="ms-grid">${ks.map(k=>{ const v=VIEWS.find(x=>x[0]===k); return v?`<button type="button" data-msv="${k}" aria-current="${k===view}">${svg(ICON[k]||ICON.all,20)}<span>${esc(v[1])}</span></button>`:""; }).join("")}</div></div>`).join("")}
@@ -10993,7 +10997,7 @@ setTheme_=function(){ const h=_themeOrig.apply(this,arguments), c=cutCard(h,"<h2
 ${row(true,"1. แถบเตือนในแอป","เห็นเองเมื่อเปิดแอป — หน้า “วันนี้” รวมทุกเรื่องที่ต้องทำ (ไม่ต้องตั้งค่า)")}
 ${row(perm==="granted","2. แจ้งเตือนบนเครื่องนี้","เด้งที่เครื่องวันละครั้งตอนเปิดแอป + เตือนก่อนนัดตอนแอปเปิดอยู่ — "+(perm==="granted"?"เปิดแล้ว":"ยังไม่เปิด (การ์ดด้านล่าง)"))}
 ${row(typeof PUSH!=="undefined"&&PUSH.here,"3. แจ้งเตือนนอกแอป (Push)","สรุปเช้า 08:00 แม้ปิดแอป — "+(typeof PUSH!=="undefined"&&PUSH.here?"เปิดบนเครื่องนี้แล้ว":"ยังไม่เปิดบนเครื่องนี้"))}
-${row(false,"4. เตือนก่อนนัดตอนปิดแอป","ต้องตั้งตัวยิงฟรีที่ cron-job.org (ไม่บังคับ) — ดูการ์ด “เตือนก่อนนัดผู้บริหาร & KPI”")}</div>`+_r.apply(this,arguments); }; }
+${row(false,SEC_OFF?"4. เตือนตอนปิดแอป":"4. เตือนก่อนนัดตอนปิดแอป","ต้องตั้งตัวยิงฟรีที่ cron-job.org (ไม่บังคับ) — ดูการ์ด “"+(SEC_OFF?"เตือนกรอก KPI":"เตือนก่อนนัดผู้บริหาร & KPI")+"”")}</div>`+_r.apply(this,arguments); }; }
 // ---------- C16 งบอนุมัติ vs งบที่งานขอ ----------
 function budApproved(y){ const f=budFlow(y); let ap=0,task=0,act=0; Object.values(f).forEach(r=>{ ap+=r.ceil||0; task+=r.task.reduce((a,b)=>a+b,0)+r.taskNoM; act+=r.actY; }); return {f,ap,task,act}; }
 { const _b=budget; budget=function(){ const h=_b.apply(this,arguments); const y=R.year, A=budApproved(y); if(!A.ap)return h;
@@ -11007,8 +11011,8 @@ function budRowsPaint(){ if(view!=="budget")return; const f=budFlow(R.year);
 const ONB_K="sw-onb";
 function onbSteps(){ const st=()=>{ try{ return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; }catch(e){ return false; } };
  return [["เพิ่มงานแรก",items.length>0,()=>openPick()],["ตั้งหมวดงบ (GL) + งบอนุมัติ",gls.length>0,()=>{ view="set"; settab="gl"; }],["ลงทะเบียนกฎหมาย / ใบอนุญาต",legal.length>0,()=>{ view="legal"; }],
-  ["ตั้ง PIN + รายชื่อผู้บริหาร (ถ้าใช้ส่วนเลขาฯ)",secHasPin()&&secEx.length>0,()=>{ view="sec"; }],["เปิดการแจ้งเตือน",("Notification" in window&&Notification.permission==="granted")||pushSubs.length>0,()=>{ view="set"; settab="remind"; }],
-  ["สำรองข้อมูลครั้งแรก",!!bkAt,()=>{ view="set"; settab="import"; }],["ติดตั้งเป็นแอปบน iPad",st(),()=>tell("<b>ติดตั้งเป็นแอป</b><div style=\"font-size:13.5px;margin-top:8px;line-height:1.8\">Safari › ปุ่มแชร์ (สี่เหลี่ยมมีลูกศร) › <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิดจากไอคอน Sky Plan — จะได้แจ้งเตือนและเต็มจอ</div>")]]; }
+  ...(SEC_OFF?[]:[["ตั้ง PIN + รายชื่อผู้บริหาร (ถ้าใช้ส่วนเลขาฯ)",secHasPin()&&secEx.length>0,()=>{ view="sec"; }]]),["เปิดการแจ้งเตือน",("Notification" in window&&Notification.permission==="granted")||pushSubs.length>0,()=>{ view="set"; settab="remind"; }],
+  ["สำรองข้อมูลครั้งแรก",!!bkAt,()=>{ view="set"; settab="import"; }],["ติดตั้งเป็นแอปบน iPad",st(),()=>tell("<b>ติดตั้งเป็นแอป</b><div style=\"font-size:13.5px;margin-top:8px;line-height:1.8\">Safari › ปุ่มแชร์ (สี่เหลี่ยมมีลูกศร) › <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิดจากไอคอน Prime Planner — จะได้แจ้งเตือนและเต็มจอ</div>")]]; }
 const onbHidden=()=>{ try{ return localStorage.getItem(ONB_K)==="hide"; }catch(e){ return false; } };
 function onbCard(force){ const S=onbSteps(), d=S.filter(x=>x[1]).length; if(!force&&(onbHidden()||d===S.length))return "";
  return `<div class="card onb"><div class="onb-h"><h2>เริ่มต้นใช้งาน <small>${d}/${S.length} ขั้น</small></h2><button class="btn ghost sm" id="onbHide">ซ่อน</button></div><div class="ph-bar sm"><i style="width:${Math.round(d/S.length*100)}%;background:var(--ok)"></i></div>
@@ -11399,7 +11403,7 @@ async function alHash(pin,salt,it){ const k=await crypto.subtle.importKey("raw",
  return alB64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:it||120000},k,256)); }
 const AL={locked:false,buf:"",fails:0,until:0,wait:30};
 function alDlg(){ let d=el("applock"); if(d)return d; d=document.createElement("dialog"); d.id="applock"; d.className="applock"; d.setAttribute("aria-label","แอปล็อกอยู่");
- d.innerHTML=`<div class="al-box" tabindex="-1" autofocus><img src="logo.png" alt="" class="al-logo"><div class="al-t">Sky Plan ล็อกอยู่</div><div class="al-s" id="al-s">ใส่รหัส PIN เพื่อเปิดแอป</div>
+ d.innerHTML=`<div class="al-box" tabindex="-1" autofocus><img src="logo.png" alt="" class="al-logo"><div class="al-t">Prime Planner ล็อกอยู่</div><div class="al-s" id="al-s">ใส่รหัส PIN เพื่อเปิดแอป</div>
  <div class="al-dots" id="al-dots"></div>
  <div class="al-pad">${[1,2,3,4,5,6,7,8,9,"bio",0,"del"].map(k=>k==="bio"?`<button type="button" class="al-k al-bio" data-ak="bio" id="al-bio" aria-label="Face ID / Touch ID">🙂</button>`:k==="del"?`<button type="button" class="al-k al-fn" data-ak="del" aria-label="ลบ">⌫</button>`:`<button type="button" class="al-k" data-ak="${k}">${k}</button>`).join("")}</div>
  <button type="button" class="al-ok btn" id="al-ok">ปลดล็อก</button><button type="button" class="al-forgot" id="al-forgot">ลืมรหัส PIN?</button></div>`;
@@ -11426,8 +11430,8 @@ async function alTry(){ const c=alGet(); if(!c.hash){ alUnlock(); return; } if(D
 function alUnlock(){ AL.locked=false; AL.buf=""; const d=el("applock"); if(d&&d.open)d.close(); document.documentElement.classList.remove("al-on"); try{ sessionStorage.removeItem(ALK_T); }catch(e){} }
 // Face ID / Touch ID (WebAuthn ของเครื่อง — ใช้เป็นตัวยืนยันว่าเจ้าของเครื่องอยู่ ไม่ส่งข้อมูลไบโอเมตริกซ์ออกจากเครื่อง)
 async function alBioOk(){ try{ return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){ return false; } }
-async function alBioSetup(){ const c=alGet(); const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Sky Plan"},
-  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"skyplan-lock",displayName:"Sky Plan"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+async function alBioSetup(){ const c=alGet(); const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Prime Planner"},
+  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"skyplan-lock",displayName:"Prime Planner"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
   authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
  c.bio=alB64(cr.rawId); alSet(c); }
 async function alBioUnlock(){ const c=alGet(); if(!c.bio)return; try{ await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:alUnB64(c.bio)}],userVerification:"required",timeout:60000}}); alUnlock(); }
@@ -11698,6 +11702,16 @@ function inkArtBar(){ const d=el("inkdlg"); if(!d)return; let b=el("ink-artbar")
 // เปิดสมุดระบายสี → ถังสี · ฝึกวาด → ปากกา
 { const _o=inkOpen; inkOpen=function(n){ const k=inkArtKind(n); if(k==="col")ink.tool="fill"; else if(k==="les"&&!["pen","hl","eraser"].includes(ink.tool))ink.tool="pen"; else if(!k&&ink.tool==="fill")ink.tool="pen"; const r=_o.apply(this,arguments); try{ inkArtBar(); }catch(e){} return r; }; }
 el("inkdlg")&&el("inkdlg").addEventListener("close",()=>{ const b=el("ink-artbar"); if(b)b.hidden=true; el("inkdlg").classList.remove("art-mode"); });
+// ===== v15.5.0: ปิดระบบเลขาผู้บริหารใน Prime Planner (ย้ายไป Executive Planner) =====
+// ซ่อนเมนู/หน้า/การเตือน/ตัวเลือกที่เกี่ยวกับนัดผู้บริหาร · ข้อมูลเดิม (kind "sec", meta/secex, meta/secpin) ไม่ลบ — Executive Planner ใช้ต่อได้
+if(SEC_OFF){
+ if(view==="sec")view="cal";
+ { const _r=render; render=function(){ if(view==="sec"){ view="cal"; try{ renderNav(); }catch(e){} } return _r.apply(this,arguments); }; }
+ { const _c=rmCard; rmCard=function(){ const h=_c.apply(this,arguments); try{ const d=document.createElement("div"); d.innerHTML=h;
+   ["rm-ap","rm-lead","rm-title"].forEach(id=>{ const x=d.querySelector("#"+id); const row=x&&x.closest(".rm-f"); if(row){ let n=row.nextElementSibling; while(n&&n.classList.contains("hint")){ const nx=n.nextElementSibling; n.remove(); n=nx; } row.remove(); } });
+   const h2=d.querySelector("h2"); if(h2)h2.innerHTML="เตือนกรอก KPI"; return d.innerHTML; }catch(e){ return h; } }; }
+ { const _s=setRemind; setRemind=function(){ const h=_s.apply(this,arguments); try{ const d=document.createElement("div"); d.innerHTML=h; const x=d.querySelector("#icsx-sec"); const l=x&&x.closest("label"); if(l)l.remove(); return d.innerHTML; }catch(e){ return h; } }; }
+}
 function gate(mode){
 gateMode=mode;
 const b=el("gatebody");
@@ -11719,7 +11733,7 @@ b.innerHTML=`<div class="f"><label for="g-new">รหัสผ่านใหม
 <div id="g-msg"></div>`;
 el("gatego").textContent="บันทึกรหัสผ่านใหม่";
 }else if(mode==="login"){
-el("gateh").textContent="เข้าสู่ระบบ Sky Plan";
+el("gateh").textContent="เข้าสู่ระบบ Prime Planner";
 b.innerHTML=`<div class="f"><label for="g-mail">อีเมล</label><input id="g-mail" type="email" autocomplete="email"></div>
 <div class="f" style="margin-top:12px"><label for="g-pass">รหัสผ่าน</label><input id="g-pass" type="password" autocomplete="current-password"></div>
 <div class="hint">เครื่องนี้จะจำไว้ ไม่ต้องล็อกอินอีก · <b>เคยมีบัญชีแล้วให้กด “เข้าสู่ระบบ” เท่านั้น</b> (ข้อมูลทั้งหมดอยู่ในบัญชีเดิม)</div>

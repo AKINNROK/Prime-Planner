@@ -1,8 +1,8 @@
 {
   "name": "sky-work",
-  "version": "15.3.0",
+  "version": "15.5.0",
   "private": true,
-  "description": "Sky Plan — static PWA + serverless functions (ai, push)",
+  "description": "Prime Planner — static PWA + serverless functions (ai, push)",
   "dependencies": {
     "web-push": "3.6.7"
   }
