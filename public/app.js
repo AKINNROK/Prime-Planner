@@ -44,7 +44,7 @@ document.addEventListener("focusout",()=>tipHide());
 document.addEventListener("touchstart",e=>{ _touchAt=Date.now(); const t=e.target.closest&&e.target.closest("[data-tip]"); if(t){ const p=e.touches[0]; if(_tipFor===t){tipHide();} else tipShow(t,p.clientX,p.clientY); } else tipHide(); },{passive:true});
 window.addEventListener("scroll",tipHide,{passive:true});
 document.addEventListener("keydown",e=>{ if(e.key==="Escape")tipHide(); });
-const APP_VERSION="15.1.0"; const APP_DATE="9 ธ.ค. 2026";
+const APP_VERSION="15.3.0"; const APP_DATE="9 ธ.ค. 2026";
 const MTH=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const MTHFULL=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 const DOW=["อา","จ","อ","พ","พฤ","ศ","ส"];
@@ -103,6 +103,8 @@ const lgRmd=L=>L&&L.rmd!=null&&L.rmd!==""&&!isNaN(+L.rmd)?Math.max(0,Math.min(36
 // v14.14.101: คลังเข้าใจง่ายขึ้น — ปุ่ม ⓘ อธิบาย+ตั้งค่า · ป้าย ⏳ เข้าคลังใน X วัน · ร่างของบันทึกที่ถูกลบไม่ค้างแจ้งเตือน
 // v15.0.0: ขึ้นเลขรุ่นหลัก 15 (รวมทุกอย่างถึง 14.14.101) · ต่อไป: แก้บั๊ก = 15.0.x · ฟีเจอร์ใหม่ = 15.x.0
 // v15.1.0: เขียนบันทึก — ย่อหน้า/หลายบรรทัดกด ☑ ช่องติ๊ก = แปลงเป็นช่องติ๊ก · ย่อหน้าใต้ช่องติ๊ก = ช่องติ๊กย่อย
+// v15.2.0: ปุ่มล็อกการหมุน (ค่าเริ่มต้นล็อก — สองนิ้วซูม/เลื่อนอย่างเดียว) · ปลดล็อกแล้วต้องบิดเกิน ~15° ถึงหมุน
+// v15.3.0: แถบของที่เลือก — ⬇ ดาวน์โหลดภาพ (รูปต้นฉบับ หรือ PNG เฉพาะส่วนที่เลือก · iPad แชร์ไปบันทึกรูปภาพได้)
 const lgMiles=L=>{ const r=lgRmd(L); return [...new Set([r,30,14,7,3,1,0])].filter(m=>m<=r).sort((a,b)=>b-a); };
 const legalState=L=>{
 const d=legalDue(L), miss=!L.person;
@@ -3034,7 +3036,7 @@ if(d.mode==="pinch"){
 const ts=[...ink.ptrs.values()].filter(q=>q.type==="touch"); if(ts.length<2)return;
 const dist=Math.hypot(ts[0].x-ts[1].x,ts[0].y-ts[1].y), cx=(ts[0].x+ts[1].x)/2, cy=(ts[0].y+ts[1].y)/2, ang=Math.atan2(ts[1].y-ts[0].y,ts[1].x-ts[0].x);
 if(ink.pinch){ ink.fast=1; let da=ang-ink.pinch.ang; if(da>Math.PI)da-=2*Math.PI; if(da<-Math.PI)da+=2*Math.PI;
- ink.pinch.acc=(ink.pinch.acc||0)+da; if(ink.rotOn!==false&&(ink.pinch.rot||Math.abs(ink.pinch.acc)>0.14)){ if(!ink.pinch.rot){ ink.pinch.rot=1; da=ink.pinch.acc; } inkRotAt(da,cx,cy); }
+ ink.pinch.acc=(ink.pinch.acc||0)+da; if(ink.rotOn===true&&(ink.pinch.rot||Math.abs(ink.pinch.acc)>0.26)){ if(!ink.pinch.rot){ ink.pinch.rot=1; da=ink.pinch.acc; } inkRotAt(da,cx,cy); }
  const [dx,dy]=inkUnrotV(cx-ink.pinch.cx,cy-ink.pinch.cy); if(ink.board){ ink.vx-=dx/ink.z; ink.vy-=dy/ink.z; } else{ ink.tx+=dx; ink.ty+=dy; } inkZoomAt(dist/ink.pinch.dist,cx,cy); ink.fast=0; }
 ink.pinch={dist,cx,cy,ang,acc:ink.pinch?ink.pinch.acc:0,rot:ink.pinch?ink.pinch.rot:0}; return; }
 if(e.pointerId!==d.id)return;
@@ -3412,6 +3414,13 @@ const tg=e.target&&e.target.tagName; if(m&&!ink.ta&&tg!=="INPUT"&&tg!=="TEXTAREA
 if(m&&e.key.toLowerCase()==="z"){ e.preventDefault(); inkUndo(e.shiftKey); } else if(m&&e.key.toLowerCase()==="y"){ e.preventDefault(); inkUndo(true); }
 else if((e.key==="Delete"||e.key==="Backspace")&&ink.sel&&document.activeElement!==el("ink-title")&&tg!=="INPUT"&&tg!=="TEXTAREA"){ e.preventDefault(); el("ink-seldel").click(); } });
 })();
+// ===== ล็อกการหมุน (v15.2.0) — ค่าเริ่มต้น: ล็อก (สองนิ้ว = ซูม/เลื่อนอย่างเดียว) · ปลดล็อกแล้วบิดเกิน ~15° จึงเริ่มหมุน =====
+const INKROT_K="sw-ink-rot";
+ink.rotOn=(()=>{ try{ return localStorage.getItem(INKROT_K)==="1"; }catch(e){ return false; } })();
+function inkRotLockPaint(){ const b=el("ink-rotlock"); if(!b)return; b.textContent=ink.rotOn?"↻ หมุนได้":"🔒 ล็อกหมุน"; b.classList.toggle("on",!ink.rotOn); b.setAttribute("aria-pressed",String(!ink.rotOn)); b.title=ink.rotOn?"สองนิ้วหมุนหน้าได้ — แตะเพื่อล็อก (ซูม/เลื่อนอย่างเดียว)":"ล็อกการหมุนอยู่ — สองนิ้วซูม/เลื่อนอย่างเดียว · แตะเพื่อให้หมุนได้"; }
+(function(){ const b=el("ink-rotlock"); if(!b)return; b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); ink.rotOn=!ink.rotOn; try{ localStorage.setItem(INKROT_K,ink.rotOn?"1":"0"); }catch(er){} inkRotLockPaint();
+  inkStatus(ink.rotOn?"ปลดล็อกการหมุน — บิดสองนิ้วเพื่อหมุน":"ล็อกการหมุนแล้ว — สองนิ้วซูม/เลื่อนอย่างเดียว"+(ink.rot?" · แตะ ⟲ ด้านล่างเพื่อตั้งตรง":""),"ok"); }); inkRotLockPaint(); })();
+{ const _t=inkToolbar; inkToolbar=function(){ const r=_t.apply(this,arguments); try{ inkRotLockPaint(); }catch(e){} return r; }; }
 // ===== เทมเพลทสำเร็จรูปสำหรับสมุดเขียนมือ (Planner รายวัน/สัปดาห์/เดือน/ปี + แบบฟอร์มทำงาน) =====
 // วาดด้วยโค้ดลงบนหน้ากระดาน 1000×1414 — ใช้ได้ทั้งหน้าจอ, PDF และรูปตัวอย่าง ไม่ต้องเก็บไฟล์รูป
 // ข้อมูลเทมเพลทของแต่ละหน้า = {k:"month", y:2026, m:9 (0=ม.ค.), d:30} เก็บใน note.ptpl[pageId]
@@ -7095,6 +7104,37 @@ function inkSelBarPaint(){ const bar=el("ink-selbar"); if(!bar)return; const box
 { const _t=inkToolbar; inkToolbar=function(){ const r=_t.apply(this,arguments); try{ inkSelBarPaint(); }catch(e){ console.error(e); } return r; }; }
 { const _d=inkDrawSel; inkDrawSel=function(){ const r=_d.apply(this,arguments); try{ inkSelBarPos(); }catch(e){} return r; }; }
 { const _o=inkOpen; inkOpen=async function(){ if(window.inkTopReset)window.inkTopReset(); return _o.apply(this,arguments); }; }
+// ===== แถบของที่เลือก: ⬇ ดาวน์โหลดภาพ (v15.3.0) =====
+// เลือกรูปอย่างเดียว → ได้ไฟล์รูปต้นฉบับ (ความละเอียดเดิม) · เลือกลายเส้น/ข้อความ/ปนกัน → ได้ภาพ PNG เฉพาะส่วนที่เลือก (คมชัด ×2)
+// iPad/มือถือ: เปิดหน้าแชร์ → “บันทึกรูปภาพ” ลงแอปรูปภาพได้ · คอม: ดาวน์โหลดเป็นไฟล์
+(function(){ const bar=el("ink-selbar"); if(!bar)return;
+ const b=document.createElement("button"); b.type="button"; b.className="ink-t"; b.id="ink-seldl"; b.hidden=true; b.title="ดาวน์โหลดภาพที่เลือก"; b.textContent="⬇ ดาวน์โหลดภาพ";
+ const del=el("ink-seldel"); if(del&&del.parentNode===bar)bar.insertBefore(b,del); else bar.appendChild(b);
+ b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); inkSelDownload(); }); })();
+{ const _t=inkToolbar; inkToolbar=function(){ const r=_t.apply(this,arguments); try{ const b=el("ink-seldl"); if(b){ b.hidden=!ink.sel; const S=ink.sel?[...ink.sel.idx].map(i=>inkPage().strokes[i]).filter(Boolean):[]; b.textContent=S.length&&S.every(s=>s.t==="i")?(S.length>1?"⬇ ดาวน์โหลดรูป ("+S.length+")":"⬇ ดาวน์โหลดรูป"):"⬇ ดาวน์โหลดเป็นภาพ"; } }catch(e){} return r; }; }
+const inkDlName=ext=>{ const t=((el("ink-title")&&el("ink-title").value)||(ink.note&&ink.note.title)||"sky-plan").replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,50)||"sky-plan", d=new Date(), p=n=>String(n).padStart(2,"0"); return t+"-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"."+ext; };
+async function inkDlBlobs(items){ // items: [{blob,name}]
+ const files=items.map(x=>new File([x.blob],x.name,{type:x.blob.type}));
+ const touch=matchMedia("(pointer:coarse)").matches;
+ try{ if(touch&&navigator.canShare&&navigator.canShare({files})){ await navigator.share({files}); return "share"; } }catch(e){ if(e&&e.name==="AbortError")return "cancel"; }
+ for(const x of items){ const u=URL.createObjectURL(x.blob), a=document.createElement("a"); a.href=u; a.download=x.name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(u); a.remove(); },4000); await new Promise(r=>setTimeout(r,250)); }
+ return "dl"; }
+async function inkSelDownload(){ if(!ink.sel||!ink.note)return; const pg=inkPage(), S=[...ink.sel.idx].sort((a,b)=>a-b).map(i=>pg.strokes[i]).filter(Boolean); if(!S.length)return;
+ inkStatus("กำลังเตรียมภาพ…","busy");
+ try{ let items=[];
+  if(S.every(s=>s.t==="i")){ // รูปต้นฉบับ
+   for(const s of S){ const r=INK_IMGS.get(s.id); if(r&&r.p)await r.p; if(!r||!r.src)continue; const blob=await (await fetch(r.src)).blob(); const ext=/png/.test(blob.type)?"png":/webp/.test(blob.type)?"webp":"jpg"; items.push({blob,name:inkDlName(ext).replace(/\.(\w+)$/,(items.length?"-"+(items.length+1):"")+".$1")}); } }
+  if(!items.length){ // เรนเดอร์ส่วนที่เลือก
+   for(const s of S)if(s.t==="i"){ const r=INK_IMGS.get(s.id); if(r&&r.p)await r.p; }
+   const bb=inkBBox(pg.strokes,ink.sel.idx); if(!bb){ inkStatus("ไม่มีอะไรให้ดาวน์โหลด","bad"); return; }
+   const pad=16, w=bb[2]-bb[0]+pad*2, h=bb[3]-bb[1]+pad*2; let k=2; const MAX=4096; if(Math.max(w,h)*k>MAX)k=MAX/Math.max(w,h);
+   const c=document.createElement("canvas"); c.width=Math.max(1,Math.round(w*k)); c.height=Math.max(1,Math.round(h*k)); const x=c.getContext("2d");
+   x.fillStyle=(inkLive().paper)||"#ffffff"; x.fillRect(0,0,c.width,c.height);
+   S.forEach(s=>{ try{ inkStroke(x,s,k,-bb[0]+pad,-bb[1]+pad); }catch(er){ console.error(er); } });
+   const blob=await new Promise(r=>c.toBlob(r,"image/png")); if(!blob)throw new Error("สร้างภาพไม่สำเร็จ"); items=[{blob,name:inkDlName("png")}]; }
+  if(!items.length){ inkStatus("ไม่พบไฟล์รูป","bad"); return; }
+  const how=await inkDlBlobs(items); inkStatus(how==="share"?"เลือก “บันทึกรูปภาพ” เพื่อเก็บลงแอปรูปภาพ":how==="cancel"?"ยกเลิกแล้ว":"ดาวน์โหลดแล้ว "+items.length+" ไฟล์","ok"); }
+ catch(e){ console.error(e); inkStatus("ดาวน์โหลดไม่สำเร็จ","bad"); } }
 // ===== นำเข้า PDF → สมุดเขียนมือ (v14.14.61) =====
 // แต่ละหน้า PDF แปลงเป็นรูป (pdf.js ของ Mozilla — vendor/pdfjs ไม่พึ่ง CDN) วางเป็น "รูปล็อก" เต็มหน้า → เขียน/ไฮไลต์/พิมพ์/สติกเกอร์ทับได้
 // ลบ/ลาสโซ่ไม่โดนหน้า PDF (ล็อก) · ส่งออกเป็น PDF ใหม่ (พร้อมสิ่งที่จด) ที่ ส่งออก / Drive · ไม่ได้แก้ตัวอักษรต้นฉบับใน PDF
