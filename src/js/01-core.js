@@ -1,4 +1,4 @@
-const APP_VERSION="15.3.0"; const APP_DATE="9 ธ.ค. 2026";
+const APP_VERSION="15.5.0"; const APP_DATE="14 ธ.ค. 2026";
 const MTH=["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const MTHFULL=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 const DOW=["อา","จ","อ","พ","พฤ","ศ","ส"];
@@ -59,6 +59,8 @@ const lgRmd=L=>L&&L.rmd!=null&&L.rmd!==""&&!isNaN(+L.rmd)?Math.max(0,Math.min(36
 // v15.1.0: เขียนบันทึก — ย่อหน้า/หลายบรรทัดกด ☑ ช่องติ๊ก = แปลงเป็นช่องติ๊ก · ย่อหน้าใต้ช่องติ๊ก = ช่องติ๊กย่อย
 // v15.2.0: ปุ่มล็อกการหมุน (ค่าเริ่มต้นล็อก — สองนิ้วซูม/เลื่อนอย่างเดียว) · ปลดล็อกแล้วต้องบิดเกิน ~15° ถึงหมุน
 // v15.3.0: แถบของที่เลือก — ⬇ ดาวน์โหลดภาพ (รูปต้นฉบับ หรือ PNG เฉพาะส่วนที่เลือก · iPad แชร์ไปบันทึกรูปภาพได้)
+// v15.4.0: เปลี่ยนชื่อระบบ Sky Plan → Prime Planner (ชื่อในแอป · ไอคอนติดตั้ง · แจ้งเตือน · รายงาน/ไฟล์ส่งออก) · ข้อมูล/ลิงก์เดิมไม่เปลี่ยน
+// v15.5.0: ตัดระบบเลขาผู้บริหารออกจาก Prime Planner (ย้ายไปสร้างเป็น Executive Planner) — ข้อมูลเดิมไม่ลบ
 const lgMiles=L=>{ const r=lgRmd(L); return [...new Set([r,30,14,7,3,1,0])].filter(m=>m<=r).sort((a,b)=>b-a); };
 const legalState=L=>{
 const d=legalDue(L), miss=!L.person;
@@ -111,8 +113,10 @@ file:'<path d="M13.5 3.5H7a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9z"/>
 phone:'<rect x="7" y="2.5" width="10" height="19" rx="3"/><path d="M11 18.5h2"/>',
 laptop:'<rect x="4" y="5" width="16" height="11" rx="2.5"/><path d="M2.5 19.5h19"/>'
 };
-const VIEWS=[["cal","ปฏิทิน"],["home","ภาพรวม"],["all","งานทั้งหมด"],["matrix","Matrix งาน"],["gaps","งานค้างข้อมูล"],["budget","งบประมาณ"],["exec","รายงานผู้บริหาร"],["proj","Project Hub"],["sec","เลขาผู้บริหาร"],["meet","การประชุม"],["train","ฝึกอบรม"],["dsd","กรมพัฒนาฯ"],["legal","กฎหมาย"],["idx","Index Online"],["note","บันทึก & ไอเดีย"],["ai","ผู้ช่วย AI"],["set","ตั้งค่า"]];
-const TABS=["cal","home","all","matrix","gaps","budget","exec","proj","sec","meet","train","dsd","legal","idx","note","ai","set"];
+const VIEWS=[["cal","ปฏิทิน"],["home","ภาพรวม"],["all","งานทั้งหมด"],["matrix","Matrix งาน"],["gaps","งานค้างข้อมูล"],["budget","งบประมาณ"],["exec","รายงานผู้บริหาร"],["proj","Project Hub"],["meet","การประชุม"],["train","ฝึกอบรม"],["dsd","กรมพัฒนาฯ"],["legal","กฎหมาย"],["idx","Index Online"],["note","บันทึก & ไอเดีย"],["ai","ผู้ช่วย AI"],["set","ตั้งค่า"]];
+// v15.5.0: ระบบเลขาผู้บริหารย้ายไป Executive Planner — ปิดใน Prime Planner (ข้อมูล kind "sec" ยังอยู่ครบในฐานข้อมูล ไม่ลบ · สำรอง/กู้คืนยังรวมไว้)
+const SEC_OFF=true;
+const TABS=["cal","home","all","matrix","gaps","budget","exec","proj","meet","train","dsd","legal","idx","note","ai","set"];
 const TABLABEL={gaps:"ค้างข้อมูล",home:"ภาพรวม",all:"งาน",meet:"ประชุม",train:"อบรม",dsd:"กรมพัฒฯ",legal:"กฎหมาย",idx:"Index",note:"บันทึก",cal:"ปฏิทิน",matrix:"Matrix",budget:"งบ",exec:"ผู้บริหาร",proj:"โปรเจค",sec:"เลขาฯ",ai:"AI",set:"ตั้งค่า"};
 const SETTABS=[["companies","บริษัท"],["groups","กลุ่มงาน"],["types","ประเภทงาน"],["courses","หลักสูตรอบรม"],["gl","หมวด GL"],["theme","ธีมสี"],["remind","เตือน & ปฏิทิน"],["import","นำเข้า CSV"],["trash","ถังขยะ"],["connect","การเชื่อมต่อ"]];
 const PALETTES=[

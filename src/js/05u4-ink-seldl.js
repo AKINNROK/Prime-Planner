@@ -6,7 +6,7 @@
  const del=el("ink-seldel"); if(del&&del.parentNode===bar)bar.insertBefore(b,del); else bar.appendChild(b);
  b.addEventListener("click",e=>{ e.preventDefault(); e.stopPropagation(); inkSelDownload(); }); })();
 { const _t=inkToolbar; inkToolbar=function(){ const r=_t.apply(this,arguments); try{ const b=el("ink-seldl"); if(b){ b.hidden=!ink.sel; const S=ink.sel?[...ink.sel.idx].map(i=>inkPage().strokes[i]).filter(Boolean):[]; b.textContent=S.length&&S.every(s=>s.t==="i")?(S.length>1?"⬇ ดาวน์โหลดรูป ("+S.length+")":"⬇ ดาวน์โหลดรูป"):"⬇ ดาวน์โหลดเป็นภาพ"; } }catch(e){} return r; }; }
-const inkDlName=ext=>{ const t=((el("ink-title")&&el("ink-title").value)||(ink.note&&ink.note.title)||"sky-plan").replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,50)||"sky-plan", d=new Date(), p=n=>String(n).padStart(2,"0"); return t+"-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"."+ext; };
+const inkDlName=ext=>{ const t=((el("ink-title")&&el("ink-title").value)||(ink.note&&ink.note.title)||"prime-planner").replace(/[\\/:*?"<>|]+/g," ").trim().slice(0,50)||"prime-planner", d=new Date(), p=n=>String(n).padStart(2,"0"); return t+"-"+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"-"+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())+"."+ext; };
 async function inkDlBlobs(items){ // items: [{blob,name}]
  const files=items.map(x=>new File([x.blob],x.name,{type:x.blob.type}));
  const touch=matchMedia("(pointer:coarse)").matches;

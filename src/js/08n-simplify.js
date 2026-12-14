@@ -8,7 +8,7 @@ function homeStrip(){ const w=dueSoon(7), pr=prepDue(3), q1=(typeof matrixItems=
  const bits=[[w.late.length,"ค้าง/เลยกำหนด","bad"],[w.soon.length,"ครบใน 7 วัน",""],[pr.length,"ต้องเตรียมประชุม","bad"],[q1,"ช่อง 1 สำคัญ+ด่วน",""],[ap,"นัดผู้บริหารวันนี้",""]].filter(x=>x[0]);
  return `<div class="card span4 hstrip" data-go="today" role="button" tabindex="0"><b>สิ่งที่ต้องทำ</b>${bits.length?bits.map(([n,l,c])=>`<span class="${c}"><b>${n}</b> ${l}</span>`).join(""):`<span>ไม่มีงานค้างหรือใกล้ครบ 🎉</span>`}<em>ไปหน้า “วันนี้” →</em></div>`; }
 // ---------- C12 เมนู ----------
-const NAVG=[["ประจำวัน",["cal","today"]],["งาน HR",["home","all","matrix","gaps","meet","train","dsd","legal"]],["บริหาร & เลขาฯ",["budget","exec","proj","sec"]],["เครื่องมือ",["idx","note","ai","set"]]];
+const NAVG=[["ประจำวัน",["cal","today"]],["งาน HR",["home","all","matrix","gaps","meet","train","dsd","legal"]],["บริหาร",["budget","exec","proj"]],["เครื่องมือ",["idx","note","ai","set"]]];
 { const ord=NAVG.flatMap(g=>g[1]), ix=k=>{ const i=ord.indexOf(k); return i<0?99:i; }; VIEWS.sort((a,b)=>ix(a[0])-ix(b[0])); TABS.sort((a,b)=>ix(a)-ix(b)); }
 function menuSheet(){ const d=xDlg("menusheet","min(520px,96vw)"); d.className="menusheet";
  d.innerHTML=`<div class="dlg-h">เมนูทั้งหมด</div><div class="dlg-b" style="display:block">${NAVG.map(([g,ks])=>`<div class="ms-g"><small>${g}</small><div class="ms-grid">${ks.map(k=>{ const v=VIEWS.find(x=>x[0]===k); return v?`<button type="button" data-msv="${k}" aria-current="${k===view}">${svg(ICON[k]||ICON.all,20)}<span>${esc(v[1])}</span></button>`:""; }).join("")}</div></div>`).join("")}
@@ -55,7 +55,7 @@ setTheme_=function(){ const h=_themeOrig.apply(this,arguments), c=cutCard(h,"<h2
 ${row(true,"1. แถบเตือนในแอป","เห็นเองเมื่อเปิดแอป — หน้า “วันนี้” รวมทุกเรื่องที่ต้องทำ (ไม่ต้องตั้งค่า)")}
 ${row(perm==="granted","2. แจ้งเตือนบนเครื่องนี้","เด้งที่เครื่องวันละครั้งตอนเปิดแอป + เตือนก่อนนัดตอนแอปเปิดอยู่ — "+(perm==="granted"?"เปิดแล้ว":"ยังไม่เปิด (การ์ดด้านล่าง)"))}
 ${row(typeof PUSH!=="undefined"&&PUSH.here,"3. แจ้งเตือนนอกแอป (Push)","สรุปเช้า 08:00 แม้ปิดแอป — "+(typeof PUSH!=="undefined"&&PUSH.here?"เปิดบนเครื่องนี้แล้ว":"ยังไม่เปิดบนเครื่องนี้"))}
-${row(false,"4. เตือนก่อนนัดตอนปิดแอป","ต้องตั้งตัวยิงฟรีที่ cron-job.org (ไม่บังคับ) — ดูการ์ด “เตือนก่อนนัดผู้บริหาร & KPI”")}</div>`+_r.apply(this,arguments); }; }
+${row(false,SEC_OFF?"4. เตือนตอนปิดแอป":"4. เตือนก่อนนัดตอนปิดแอป","ต้องตั้งตัวยิงฟรีที่ cron-job.org (ไม่บังคับ) — ดูการ์ด “"+(SEC_OFF?"เตือนกรอก KPI":"เตือนก่อนนัดผู้บริหาร & KPI")+"”")}</div>`+_r.apply(this,arguments); }; }
 // ---------- C16 งบอนุมัติ vs งบที่งานขอ ----------
 function budApproved(y){ const f=budFlow(y); let ap=0,task=0,act=0; Object.values(f).forEach(r=>{ ap+=r.ceil||0; task+=r.task.reduce((a,b)=>a+b,0)+r.taskNoM; act+=r.actY; }); return {f,ap,task,act}; }
 { const _b=budget; budget=function(){ const h=_b.apply(this,arguments); const y=R.year, A=budApproved(y); if(!A.ap)return h;
@@ -69,8 +69,8 @@ function budRowsPaint(){ if(view!=="budget")return; const f=budFlow(R.year);
 const ONB_K="sw-onb";
 function onbSteps(){ const st=()=>{ try{ return window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true; }catch(e){ return false; } };
  return [["เพิ่มงานแรก",items.length>0,()=>openPick()],["ตั้งหมวดงบ (GL) + งบอนุมัติ",gls.length>0,()=>{ view="set"; settab="gl"; }],["ลงทะเบียนกฎหมาย / ใบอนุญาต",legal.length>0,()=>{ view="legal"; }],
-  ["ตั้ง PIN + รายชื่อผู้บริหาร (ถ้าใช้ส่วนเลขาฯ)",secHasPin()&&secEx.length>0,()=>{ view="sec"; }],["เปิดการแจ้งเตือน",("Notification" in window&&Notification.permission==="granted")||pushSubs.length>0,()=>{ view="set"; settab="remind"; }],
-  ["สำรองข้อมูลครั้งแรก",!!bkAt,()=>{ view="set"; settab="import"; }],["ติดตั้งเป็นแอปบน iPad",st(),()=>tell("<b>ติดตั้งเป็นแอป</b><div style=\"font-size:13.5px;margin-top:8px;line-height:1.8\">Safari › ปุ่มแชร์ (สี่เหลี่ยมมีลูกศร) › <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิดจากไอคอน Sky Plan — จะได้แจ้งเตือนและเต็มจอ</div>")]]; }
+  ...(SEC_OFF?[]:[["ตั้ง PIN + รายชื่อผู้บริหาร (ถ้าใช้ส่วนเลขาฯ)",secHasPin()&&secEx.length>0,()=>{ view="sec"; }]]),["เปิดการแจ้งเตือน",("Notification" in window&&Notification.permission==="granted")||pushSubs.length>0,()=>{ view="set"; settab="remind"; }],
+  ["สำรองข้อมูลครั้งแรก",!!bkAt,()=>{ view="set"; settab="import"; }],["ติดตั้งเป็นแอปบน iPad",st(),()=>tell("<b>ติดตั้งเป็นแอป</b><div style=\"font-size:13.5px;margin-top:8px;line-height:1.8\">Safari › ปุ่มแชร์ (สี่เหลี่ยมมีลูกศร) › <b>เพิ่มไปยังหน้าจอโฮม</b> แล้วเปิดจากไอคอน Prime Planner — จะได้แจ้งเตือนและเต็มจอ</div>")]]; }
 const onbHidden=()=>{ try{ return localStorage.getItem(ONB_K)==="hide"; }catch(e){ return false; } };
 function onbCard(force){ const S=onbSteps(), d=S.filter(x=>x[1]).length; if(!force&&(onbHidden()||d===S.length))return "";
  return `<div class="card onb"><div class="onb-h"><h2>เริ่มต้นใช้งาน <small>${d}/${S.length} ขั้น</small></h2><button class="btn ghost sm" id="onbHide">ซ่อน</button></div><div class="ph-bar sm"><i style="width:${Math.round(d/S.length*100)}%;background:var(--ok)"></i></div>

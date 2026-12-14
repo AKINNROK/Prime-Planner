@@ -31,7 +31,7 @@ function rmSys(it){ try{ if(!("Notification" in window)||Notification.permission
  navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>{ if(r)r.showNotification(it.title,o); else new Notification(it.title,o); }).catch(()=>{}); }catch(e){} }
 function rmTick(){ if(LOADING||!DB||document.hidden)return;
  const S=rmSentGet(), now=Date.now();
- if(RMC.ap!==0&&secs.length){ const due=rmBuild(rmApList(2),now,RMC,S.keys,20,RMC.title||tdSecOk());
+ if(!SEC_OFF&&RMC.ap!==0&&secs.length){ const due=rmBuild(rmApList(2),now,RMC,S.keys,20,RMC.title||tdSecOk());
   due.forEach(r=>{ S.keys.push(r.key); rmBanner({ic:"⏰",title:r.title,body:r.body,go:"วันนี้",act:()=>{ view="today"; renderNav(); render(); }}); rmSys(r); }); if(due.length)rmSentSet(S); }
  if(RMC.kpi!==0&&!S.kpi){ const k=rmKpiPlan(), T=isoOf(new Date());
   if(k&&k.n>0&&T>=k.from&&T<=k.to){ S.kpi=1; rmSentSet(S); const it={title:"KPI รอกรอก "+k.n+" ข้อ",body:"เดือนนี้ยังกรอกไม่ครบ — แตะเพื่อไปกรอก",tag:"skywork-kpi"}; rmBanner({ic:"📊",title:it.title,body:it.body,go:"ไปกรอก",act:()=>{ const r=tdKpi().rows[0]; if(r){ KM.id=r.t._id; KM.kp=null; } KM.mo=kmMo(new Date()); PH.tab="kpim"; view="proj"; renderNav(); render(); }}); rmSys(it); } } }
@@ -39,7 +39,7 @@ setInterval(rmTick,30000); setTimeout(rmTick,6000); document.addEventListener("v
 // ---------- แผนส่งให้เซิร์ฟเวอร์ (ขยายจากของเดิม: เพิ่ม ap/cfg/kpi) ----------
 async function pushPlanSave(){
  if(!DB||!pushSubs.length)return;
- const doc={list:pushPlanBuild(),ap:rmApList(3),cfg:{ap:RMC.ap,lead:RMC.lead,title:RMC.title,kpi:RMC.kpi},kpi:rmKpiPlan()}, h=JSON.stringify(doc); if(h===pushLast)return; pushLast=h;
+ const doc={list:pushPlanBuild(),ap:SEC_OFF?[]:rmApList(3),cfg:{ap:RMC.ap,lead:RMC.lead,title:RMC.title,kpi:RMC.kpi},kpi:rmKpiPlan()}, h=JSON.stringify(doc); if(h===pushLast)return; pushLast=h;
  try{ await DB.doc("meta/pushplan").set(Object.assign({},doc,{at:new Date().toISOString()})); }catch(e){ pushLast=""; } }
 // ---------- ตั้งค่า ----------
 async function rmSave(p){ RMC=Object.assign({},RMC,p); try{ await DB.doc("meta/remindcfg").set(RMC); }catch(e){ const x=explainErr(e); tell("<b>"+esc(x.title)+"</b>"); } pushLast=""; pushPlanKick(); render(); }
@@ -62,5 +62,5 @@ function rmCard(){ const R=RMC, can="Notification" in window&&Notification.permi
   if(el("rm-title"))el("rm-title").onchange=e=>rmSave({title:e.target.checked?1:0});
   if(el("rm-kpi"))el("rm-kpi").onchange=e=>rmSave({kpi:e.target.checked?1:0});
   if(el("rm-kday"))el("rm-kday").onchange=e=>rmSave({kday:+e.target.value});
-  if(el("rm-test"))el("rm-test").onclick=()=>{ const it={title:"อีก 60 นาที",body:"นัดผู้บริหาร เริ่ม 10:00 · ควรออกเดินทาง 09:30 (เผื่อ 30 นาที)",tag:"skywork-rm-test"}; rmBanner({ic:"⏰",title:it.title+" (ทดสอบ)",body:it.body,go:"ปิด"}); rmSys(it); };
+  if(el("rm-test"))el("rm-test").onclick=()=>{ const it={title:"อีก 60 นาที",body:SEC_OFF?"ทดสอบการแจ้งเตือนจาก Prime Planner — ใช้งานได้ปกติ":"นัดผู้บริหาร เริ่ม 10:00 · ควรออกเดินทาง 09:30 (เผื่อ 30 นาที)",tag:"skywork-rm-test"}; rmBanner({ic:"⏰",title:it.title+" (ทดสอบ)",body:it.body,go:"ปิด"}); rmSys(it); };
  }; }

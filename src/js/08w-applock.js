@@ -11,7 +11,7 @@ async function alHash(pin,salt,it){ const k=await crypto.subtle.importKey("raw",
  return alB64(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt:new TextEncoder().encode(salt),iterations:it||120000},k,256)); }
 const AL={locked:false,buf:"",fails:0,until:0,wait:30};
 function alDlg(){ let d=el("applock"); if(d)return d; d=document.createElement("dialog"); d.id="applock"; d.className="applock"; d.setAttribute("aria-label","แอปล็อกอยู่");
- d.innerHTML=`<div class="al-box" tabindex="-1" autofocus><img src="logo.png" alt="" class="al-logo"><div class="al-t">Sky Plan ล็อกอยู่</div><div class="al-s" id="al-s">ใส่รหัส PIN เพื่อเปิดแอป</div>
+ d.innerHTML=`<div class="al-box" tabindex="-1" autofocus><img src="logo.png" alt="" class="al-logo"><div class="al-t">Prime Planner ล็อกอยู่</div><div class="al-s" id="al-s">ใส่รหัส PIN เพื่อเปิดแอป</div>
  <div class="al-dots" id="al-dots"></div>
  <div class="al-pad">${[1,2,3,4,5,6,7,8,9,"bio",0,"del"].map(k=>k==="bio"?`<button type="button" class="al-k al-bio" data-ak="bio" id="al-bio" aria-label="Face ID / Touch ID">🙂</button>`:k==="del"?`<button type="button" class="al-k al-fn" data-ak="del" aria-label="ลบ">⌫</button>`:`<button type="button" class="al-k" data-ak="${k}">${k}</button>`).join("")}</div>
  <button type="button" class="al-ok btn" id="al-ok">ปลดล็อก</button><button type="button" class="al-forgot" id="al-forgot">ลืมรหัส PIN?</button></div>`;
@@ -38,8 +38,8 @@ async function alTry(){ const c=alGet(); if(!c.hash){ alUnlock(); return; } if(D
 function alUnlock(){ AL.locked=false; AL.buf=""; const d=el("applock"); if(d&&d.open)d.close(); document.documentElement.classList.remove("al-on"); try{ sessionStorage.removeItem(ALK_T); }catch(e){} }
 // Face ID / Touch ID (WebAuthn ของเครื่อง — ใช้เป็นตัวยืนยันว่าเจ้าของเครื่องอยู่ ไม่ส่งข้อมูลไบโอเมตริกซ์ออกจากเครื่อง)
 async function alBioOk(){ try{ return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){ return false; } }
-async function alBioSetup(){ const c=alGet(); const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Sky Plan"},
-  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"skyplan-lock",displayName:"Sky Plan"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
+async function alBioSetup(){ const c=alGet(); const cr=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:"Prime Planner"},
+  user:{id:crypto.getRandomValues(new Uint8Array(16)),name:"skyplan-lock",displayName:"Prime Planner"},pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],
   authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
  c.bio=alB64(cr.rawId); alSet(c); }
 async function alBioUnlock(){ const c=alGet(); if(!c.bio)return; try{ await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:"public-key",id:alUnB64(c.bio)}],userVerification:"required",timeout:60000}}); alUnlock(); }
