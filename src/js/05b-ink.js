@@ -263,7 +263,7 @@ if(d.mode==="pinch"){
 const ts=[...ink.ptrs.values()].filter(q=>q.type==="touch"); if(ts.length<2)return;
 const dist=Math.hypot(ts[0].x-ts[1].x,ts[0].y-ts[1].y), cx=(ts[0].x+ts[1].x)/2, cy=(ts[0].y+ts[1].y)/2, ang=Math.atan2(ts[1].y-ts[0].y,ts[1].x-ts[0].x);
 if(ink.pinch){ ink.fast=1; let da=ang-ink.pinch.ang; if(da>Math.PI)da-=2*Math.PI; if(da<-Math.PI)da+=2*Math.PI;
- ink.pinch.acc=(ink.pinch.acc||0)+da; if(ink.rotOn!==false&&(ink.pinch.rot||Math.abs(ink.pinch.acc)>0.14)){ if(!ink.pinch.rot){ ink.pinch.rot=1; da=ink.pinch.acc; } inkRotAt(da,cx,cy); }
+ ink.pinch.acc=(ink.pinch.acc||0)+da; if(ink.rotOn===true&&(ink.pinch.rot||Math.abs(ink.pinch.acc)>0.26)){ if(!ink.pinch.rot){ ink.pinch.rot=1; da=ink.pinch.acc; } inkRotAt(da,cx,cy); }
  const [dx,dy]=inkUnrotV(cx-ink.pinch.cx,cy-ink.pinch.cy); if(ink.board){ ink.vx-=dx/ink.z; ink.vy-=dy/ink.z; } else{ ink.tx+=dx; ink.ty+=dy; } inkZoomAt(dist/ink.pinch.dist,cx,cy); ink.fast=0; }
 ink.pinch={dist,cx,cy,ang,acc:ink.pinch?ink.pinch.acc:0,rot:ink.pinch?ink.pinch.rot:0}; return; }
 if(e.pointerId!==d.id)return;
